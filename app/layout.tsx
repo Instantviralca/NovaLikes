@@ -53,6 +53,7 @@ type RootLayoutProps = {
 };
 
 /** Root layout — public chrome lives in route-group layouts so /admin stays clean. */
+/** Document lang/dir follow the public URL via middleware headers (not session cookies). */
 export default async function RootLayout({ children }: RootLayoutProps) {
   const [locale, market] = await Promise.all([getRequestLocale(), getRequestMarket()]);
   const ui = loadUi(locale);

@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  /** Block metadata streaming for all crawlers and browsers — keep SEO tags in <head>. */
+  htmlLimitedBots: /.*/,
   /**
    * Next injects a trailing-slash → no-slash redirect before middleware runs, which
    * caused legacy product/services-prices URLs to take two hops (308 then our 301/410).

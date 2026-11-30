@@ -12,7 +12,7 @@ import { TOOLS } from '@/data/tools/registry';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { ENGLISH_UI, type UiDictionary } from '@/lib/i18n/content/ui-english';
 import { loadToolsBundle } from '@/lib/i18n/content/load';
-import { getAccountNavState } from '@/lib/customers/nav';
+import { FooterLoginLink } from '@/components/navigation/footer-login-link';
 import type { Market } from '@/lib/market/config';
 import { resolvePublicHref } from '@/lib/market/paths';
 import { prefetchForHref } from '@/lib/linking/prefetch';
@@ -93,7 +93,7 @@ type FooterProps = {
   ui?: UiDictionary;
 };
 
-export async function Footer({
+export function Footer({
   className,
   locale = DEFAULT_LOCALE,
   market = null,
@@ -101,8 +101,6 @@ export async function Footer({
 }: FooterProps) {
   const homeHref = resolvePublicHref('/', { locale, market });
   const hrefOf = (path: string) => resolvePublicHref(path, { locale, market });
-  const accountNav = await getAccountNavState();
-  const showLogin = Boolean(accountNav && accountNav.href === '/login');
   const toolsBundle = loadToolsBundle(locale);
 
   const socials: FooterSocial[] = [
@@ -136,7 +134,6 @@ export async function Footer({
 
   const orderLinks: FooterLink[] = [
     { href: hrefOf(routes.trackOrder), label: ui.footer.trackOrder },
-    ...(showLogin ? [{ href: hrefOf('/login'), label: ui.nav.logIn }] : []),
     { href: hrefOf(routes.contact), label: ui.footer.contactSupport },
   ];
 
@@ -288,6 +285,9 @@ export async function Footer({
                       </Link>
                     </li>
                   ))}
+                  {column.key === 'order' ? (
+                    <FooterLoginLink href={hrefOf('/login')} />
+                  ) : null}
                 </ul>
               </div>
             ))}

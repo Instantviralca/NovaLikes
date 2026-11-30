@@ -1,17 +1,17 @@
 import type { ReactNode } from 'react';
 
 import { SiteLayout } from '@/components/layout/site-layout';
-import { getSiteChrome } from '@/lib/i18n/site-chrome';
+import { DEFAULT_LOCALE } from '@/lib/i18n/config';
+import { loadUi } from '@/lib/i18n/content/load';
 
 type StorefrontLayoutProps = {
   children: ReactNode;
 };
 
-export default async function StorefrontLayout({ children }: StorefrontLayoutProps) {
-  const chrome = await getSiteChrome();
-
+export default function StorefrontLayout({ children }: StorefrontLayoutProps) {
+  const ui = loadUi(DEFAULT_LOCALE);
   return (
-    <SiteLayout illustrated={false} locale={chrome.locale} market={chrome.market} ui={chrome.ui}>
+    <SiteLayout illustrated={false} locale={DEFAULT_LOCALE} market={null} ui={ui}>
       {children}
     </SiteLayout>
   );

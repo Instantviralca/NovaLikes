@@ -19,17 +19,17 @@ import {
   primaryCta,
 } from '@/data/navigation';
 import { LOCALE_DIR, isCoreServiceSlug } from '@/lib/i18n/config';
-import type { AccountNavState } from '@/lib/customers/nav';
+import { useAccountNav } from '@/components/navigation/use-account-nav';
 import { prefetchForHref } from '@/lib/linking/prefetch';
 
 type MobileDrawerProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  accountNav?: AccountNavState;
 };
 
-export function MobileDrawer({ open, onOpenChange, accountNav = null }: MobileDrawerProps) {
+export function MobileDrawer({ open, onOpenChange }: MobileDrawerProps) {
   const { locale, ui } = useI18nChrome();
+  const accountNav = useAccountNav(ui.nav.logIn);
   const resolveHref = useResolvePublicHref();
   const items = getMainNavigation(locale);
   const side = LOCALE_DIR[locale] === 'rtl' ? 'left' : 'right';
@@ -115,16 +115,14 @@ export function MobileDrawer({ open, onOpenChange, accountNav = null }: MobileDr
             );
           })}
 
-          {accountNav ? (
-            <Link
-              href={accountNav.href}
-              prefetch={prefetchForHref(accountNav.href)}
-              className="block text-sm font-medium text-foreground"
-              onClick={() => onOpenChange(false)}
-            >
-              {accountNav.label}
-            </Link>
-          ) : null}
+          <Link
+            href={accountNav.href}
+            prefetch={prefetchForHref(accountNav.href)}
+            className="block text-sm font-medium text-foreground"
+            onClick={() => onOpenChange(false)}
+          >
+            {accountNav.label}
+          </Link>
 
           <Button asChild className="w-full">
             <Link

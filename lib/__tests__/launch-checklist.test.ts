@@ -19,20 +19,20 @@ function pageExists(...parts: string[]) {
 
 describe('Launch checklist surfaces', () => {
   it('has homepage, FAQ, contact, learn, cart, checkout, track, order-success', () => {
-    expect(pageExists('app/(marketing)/page.tsx')).toBe(true);
-    expect(pageExists('app/(marketing)/faq/page.tsx')).toBe(true);
-    expect(pageExists('app/(marketing)/contact/page.tsx')).toBe(true);
+    expect(pageExists('app/(marketing)/(site)/page.tsx')).toBe(true);
+    expect(pageExists('app/(marketing)/(site)/faq/page.tsx')).toBe(true);
+    expect(pageExists('app/(marketing)/(site)/contact/page.tsx')).toBe(true);
     expect(pageExists('app/(learn)/learn/page.tsx')).toBe(true);
     expect(pageExists('app/(commerce)/(storefront)/cart/page.tsx')).toBe(true);
     expect(pageExists('app/(commerce)/(checkout-flow)/checkout/page.tsx')).toBe(true);
     expect(pageExists('app/(commerce)/(storefront)/order-success/page.tsx')).toBe(true);
-    expect(pageExists('app/(marketing)/track-order/page.tsx')).toBe(true);
+    expect(pageExists('app/(marketing)/(site)/track-order/page.tsx')).toBe(true);
     expect(routes.orderSuccess).toBe('/order-success');
   });
 
   it('registers all 10 approved service pages via dynamic slug route', () => {
     expect(APPROVED_SERVICE_SLUGS).toHaveLength(10);
-    expect(pageExists('app/(marketing)/[slug]/page.tsx')).toBe(true);
+    expect(pageExists('app/(marketing)/(site)/[slug]/page.tsx')).toBe(true);
     for (const slug of APPROVED_SERVICE_SLUGS) {
       expect(getServiceBySlug(slug)).toBeTruthy();
     }

@@ -13,6 +13,8 @@ import { descriptions } from '@/seo/descriptions';
 import { titles } from '@/seo/titles';
 import { toolsHubMetadata } from '@/seo/metadata';
 
+export const revalidate = 3600;
+
 export function generateMetadata(): Metadata {
   return toolsHubMetadata();
 }

@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
 import { Logo } from '@/components/common/logo';
-import { AccountNavLink } from '@/components/navigation/account-nav-link';
 import { CartNavButton } from '@/components/navigation/cart-nav-button';
 import { HeaderShell } from '@/components/navigation/header-shell';
 import { LazyMobileMenu } from '@/components/navigation/lazy-mobile-menu';
@@ -10,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Container } from '@/components/layout/container';
 import { primaryCta } from '@/data/navigation';
 import { routes } from '@/config/routes';
-import { getAccountNavState } from '@/lib/customers/nav';
+import { AccountNavSlot } from '@/components/navigation/account-nav-slot';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { ENGLISH_UI, type UiDictionary } from '@/lib/i18n/content/ui-english';
 import type { Market } from '@/lib/market/config';
@@ -24,17 +23,12 @@ type NavbarProps = {
   ui?: UiDictionary;
 };
 
-export async function Navbar({
+export function Navbar({
   className,
   locale = DEFAULT_LOCALE,
   market = null,
   ui = ENGLISH_UI as UiDictionary,
 }: NavbarProps) {
-  const accountNavState = await getAccountNavState();
-  const accountNav =
-    accountNavState && accountNavState.href === '/login'
-      ? { ...accountNavState, label: ui.nav.logIn }
-      : accountNavState;
   const resolveHref = (path: string) => resolvePublicHref(path, { locale, market });
 
   const learnHref = resolveHref(routes.learn);
@@ -76,19 +70,19 @@ export async function Navbar({
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
-          <AccountNavLink accountNav={accountNav} />
+          <AccountNavSlot />
           <CartNavButton />
         </div>
 
         <div className="flex min-w-0 items-center gap-1.5 md:hidden">
-          <AccountNavLink accountNav={accountNav} className="hidden sm:inline-flex" />
+          <AccountNavSlot className="hidden sm:inline-flex" />
           <CartNavButton />
           <Button asChild size="sm" className="max-w-[9.5rem] px-3">
             <Link href={ctaHref} prefetch={prefetchForHref(ctaHref)}>
               {ctaLabel}
             </Link>
           </Button>
-          <LazyMobileMenu accountNav={accountNav} />
+          <LazyMobileMenu />
         </div>
       </Container>
     </HeaderShell>

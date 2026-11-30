@@ -8,7 +8,7 @@ import { CORE_SERVICE_SLUGS } from '@/lib/i18n/config';
 import {
   dynamicParams,
   generateStaticParams,
-} from '@/app/(marketing)/[slug]/page';
+} from '@/app/(marketing)/(site)/[slug]/page';
 
 /** Static first-segment routes that must not be claimed by `[slug]`. */
 const RESERVED_ROOT_SEGMENTS = [

@@ -16,7 +16,7 @@ import { listPublishedCmsPublicArticles } from '@/lib/cms/learn-bridge';
  * Learn Center index — Documents 15.01 + 15.05.
  * Filtered query states keep the clean /learn canonical.
  */
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export function generateMetadata() {
   return learnIndexMetadata();

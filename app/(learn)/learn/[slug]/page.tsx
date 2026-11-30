@@ -32,7 +32,7 @@ type LearnSegmentPageProps = {
  * CMS published articles resolve on demand without replacing the TS registry.
  */
 export const dynamicParams = true;
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   const categories = getLearnCategorySlugs(false).map((slug) => ({ slug }));
