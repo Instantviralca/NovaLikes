@@ -7,6 +7,7 @@ import {
   consumePublicRouteLimit,
   rateLimitResponse,
 } from '@/lib/http/rate-limit';
+import { reconcileCartWithCatalog } from '@/lib/cart/reconcile-catalog';
 import { serializeCart, deserializeCart } from '@/lib/cart/utils';
 import type { CartState } from '@/types/cart';
 
@@ -26,7 +27,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: 'Cart is empty.' }, { status: 400 });
     }
 
-    const payload = serializeCart(cart);
+    const reconciled = await reconcileCartWithCatalog({
+      items: cart.items,
+      coupon: cart.coupon,
+      currency: cart.currency,
+    });
+    const freshCart: CartState = {
+      items: reconciled.items,
+      coupon: reconciled.coupon,
+      currency: reconciled.currency,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const payload = serializeCart(freshCart);
     const response = NextResponse.json({ ok: true, checkoutUrl: '/checkout' });
     if (payload.length <= CART_COOKIE_MAX_CHARS) {
       response.cookies.set({

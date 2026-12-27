@@ -91,6 +91,7 @@ export const HTTP_RATE_LIMITS = {
   abandonCapture: { limit: 10, windowMs: 10 * 60 * 1000 },
   placeOrder: { limit: 8, windowMs: 10 * 60 * 1000 },
   prepareCheckout: { limit: 30, windowMs: 10 * 60 * 1000 },
+  cartReprice: { limit: 60, windowMs: 10 * 60 * 1000 },
   cartHandoff: { limit: 40, windowMs: 10 * 60 * 1000 },
   analytics: { limit: 60, windowMs: 60 * 1000 },
   /** Customer account auth — aligned with email-code send / verify rules. */

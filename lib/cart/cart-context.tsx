@@ -235,6 +235,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setState(createEmptyCart(state.currency));
   }, [state.currency]);
 
+  const syncFromCatalog = useCallback(
+    (patch: { items: CartItem[]; coupon: AppliedCoupon | null }) => {
+      setState((prev) => ({
+        ...prev,
+        items: patch.items,
+        coupon: patch.coupon,
+        updatedAt: new Date().toISOString(),
+      }));
+    },
+    [],
+  );
+
   const totals = useMemo(
     () => calculateCartTotals(state.items, state.coupon, state.currency),
     [state.items, state.coupon, state.currency],
@@ -255,6 +267,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       applyCoupon,
       removeCoupon,
       clearCart,
+      syncFromCatalog,
     }),
     [
       state,
@@ -270,6 +283,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       applyCoupon,
       removeCoupon,
       clearCart,
+      syncFromCatalog,
     ],
   );
 

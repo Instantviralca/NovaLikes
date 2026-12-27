@@ -27,6 +27,8 @@ import { routes } from '@/config/routes';
 import { siteV2CheckoutCopy } from '@/lib/site-v2/locale-commerce-copy';
 import { getOrCreateSessionId } from '@/lib/analytics/native/identity';
 import { useCart } from '@/lib/cart';
+import { requestCartReprice } from '@/lib/cart/reprice-request';
+import { getCartLineQuantity } from '@/lib/cart/utils';
 import { CART_QUERY_PARAM, locationHasCartTransfer } from '@/lib/cart/cart-hash';
 import { formatMoney } from '@/lib/pricing/format';
 import { ACCOUNT_UI } from '@/lib/customers/messages';
@@ -90,6 +92,45 @@ export function CheckoutPage({ signedInEmail = null }: CheckoutPageProps) {
     form?: string;
   }>({});
   const [submitting, setSubmitting] = useState(false);
+  const [pricingSynced, setPricingSynced] = useState(false);
+
+  const cartLineSignature = useMemo(
+    () =>
+      cart.items
+        .map((item) => `${item.id}:${item.packageId}:${getCartLineQuantity(item)}`)
+        .join('|'),
+    [cart.items],
+  );
+
+  useEffect(() => {
+    if (!cart.isHydrated || cart.isBootstrapping || cart.items.length === 0) return;
+
+    let cancelled = false;
+    void (async () => {
+      const result = await requestCartReprice({
+        items: cart.items,
+        coupon: cart.coupon,
+        currency: cart.currency,
+      });
+      if (cancelled || !result.ok) {
+        if (!cancelled) setPricingSynced(true);
+        return;
+      }
+      cart.syncFromCatalog({ items: result.items, coupon: result.coupon });
+      setPricingSynced(true);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    cart.isHydrated,
+    cart.isBootstrapping,
+    cart.currency,
+    cart.coupon?.code,
+    cart.syncFromCatalog,
+    cartLineSignature,
+  ]);
 
   const captureAbandonedCart = useCallback(async () => {
     if (!isValidEmail(customer.email.trim()) || cart.items.length === 0) return;
@@ -193,6 +234,7 @@ export function CheckoutPage({ signedInEmail = null }: CheckoutPageProps) {
   const waitingForCart =
     !cart.isHydrated ||
     cart.isBootstrapping ||
+    (!pricingSynced && cart.items.length > 0) ||
     (cartTransferPending && cart.items.length === 0) ||
     (locationHasCartTransfer() && cart.items.length === 0);
 
@@ -221,15 +263,27 @@ export function CheckoutPage({ signedInEmail = null }: CheckoutPageProps) {
     setErrors({});
     setSubmitting(true);
     try {
+      const repriced = await requestCartReprice({
+        items: cart.items,
+        coupon: cart.coupon,
+        currency: cart.currency,
+      });
+      if (!repriced.ok) {
+        setErrors({ form: repriced.error ?? ui.checkout.unableToPlace });
+        setSubmitting(false);
+        return;
+      }
+      cart.syncFromCatalog({ items: repriced.items, coupon: repriced.coupon });
+
       const response = await fetch('/api/checkout/place-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           customer,
           paymentMethodId,
-          items: cart.items,
-          totals: cart.totals,
-          coupon: cart.coupon,
+          items: repriced.items,
+          totals: repriced.totals,
+          coupon: repriced.coupon,
           termsAccepted,
           marketingOptIn: Boolean(customer.marketingOptIn),
           recoveryPublicId: document.cookie

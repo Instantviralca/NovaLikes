@@ -66,4 +66,6 @@ export type CartActions = {
   applyCoupon: (coupon: AppliedCoupon) => void;
   removeCoupon: () => void;
   clearCart: () => void;
+  /** Replace lines after server catalog reprice (checkout sync). */
+  syncFromCatalog: (patch: { items: CartItem[]; coupon: AppliedCoupon | null }) => void;
 };
