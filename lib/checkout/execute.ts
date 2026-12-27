@@ -21,6 +21,7 @@ import { normalizeLineQuantity } from '@/lib/orders/line-quantity';
 import { getPersistence } from '@/lib/persistence';
 import { saveOrder } from '@/lib/orders/store';
 import { paymentGatewayManager } from '@/lib/payments/manager';
+import { orderItemsForRemotePayment } from '@/lib/payments/remote-payment-order-items';
 import { isRemotePaymentConfigured } from '@/lib/settings/site-settings';
 import type { Order } from '@/types/order';
 import type { PaymentProviderId } from '@/types/payment';
@@ -156,7 +157,7 @@ export async function executeCheckout(
         payload: {
           customer: input.customer,
           paymentMethodId: input.paymentMethodId,
-          items: input.items,
+          items: orderItemsForRemotePayment(order),
           totals,
           coupon: input.coupon,
           termsAccepted: input.termsAccepted,

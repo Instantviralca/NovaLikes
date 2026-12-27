@@ -70,11 +70,21 @@ export const remotePaymentProvider: PaymentProvider = {
       );
     }
 
+    const lines = buildItems(input);
+    if (
+      !lines.length ||
+      lines.every((line) => !Number.isFinite(Number(line.price)) || Number(line.price) < 0.01)
+    ) {
+      throw new Error(
+        'Order has no billable line items for the payment server (check package prices).',
+      );
+    }
+
     const postBody = encodeWooRemotePaymentPostBody({
       callbackUrl: getSiteUrlPath('/api/webhooks/remote-payment'),
       returnUrl: input.successUrl,
       orderId: input.orderId,
-      items: buildItems(input),
+      items: lines,
     });
 
     const response = await fetch(serverEndpoint(paymentWebsite, 'ro'), {

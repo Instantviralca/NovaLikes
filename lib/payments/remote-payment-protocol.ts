@@ -64,10 +64,16 @@ export function encodeWooRemotePaymentPostBody(input: WooRemotePaymentCreateInpu
   params.append('order_id', input.orderId);
 
   input.items.forEach((item, index) => {
+    const qty = item.qty < 1 ? 1 : item.qty;
+    const unitMajor = Number(item.price);
+    const price =
+      Number.isFinite(unitMajor) && unitMajor > 0
+        ? unitMajor.toFixed(2)
+        : item.price;
     params.append(`items[${index}][product_id]`, String(item.product_id));
     params.append(`items[${index}][name]`, item.name);
-    params.append(`items[${index}][qty]`, String(item.qty < 1 ? 1 : item.qty));
-    params.append(`items[${index}][price]`, item.price);
+    params.append(`items[${index}][qty]`, String(qty));
+    params.append(`items[${index}][price]`, price);
   });
 
   return params.toString();
