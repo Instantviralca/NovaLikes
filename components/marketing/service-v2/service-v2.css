@@ -182,10 +182,9 @@
 .prom-head .body{margin:0;color:var(--ink-2)}
 .prom-cards{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .pcard{padding:12px 12px 34px;border-radius:var(--r-lg);background:var(--grey)}
-.pc-vis{position:relative;height:320px;min-height:0;border-radius:14px;background:#fff;overflow:hidden;display:grid;grid-template-rows:1fr;place-items:stretch;align-content:stretch}
-.svc-v2 .pc-vis>:where(span,img){grid-area:1/1;width:100%;height:100%;min-height:0;max-height:100%}
-.svc-v2 .pc-vis img{width:100%;height:100%;object-fit:cover;display:block}
-.pc-chip{position:absolute;top:16px;left:16px;z-index:1;padding:8px 14px;border-radius:10px;background:var(--navy);color:#fff;font:800 20px var(--nl-display);rotate:-3deg;box-shadow:0 8px 16px -8px rgba(0,0,0,.5)}
+.pc-vis{position:relative;height:320px;min-height:0;border-radius:14px;background:#fff;overflow:hidden}
+.svc-v2 .pc-vis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pc-chip{position:absolute;top:16px;left:16px;z-index:2;width:auto;height:auto;max-width:calc(100% - 32px);padding:8px 14px;border-radius:10px;background:var(--navy);color:#fff;font:800 20px var(--nl-display);rotate:-3deg;box-shadow:0 8px 16px -8px rgba(0,0,0,.5);pointer-events:none}
 .pcard h3{margin:26px 18px 0;font-size:28px}
 .pcard p{margin:12px 18px 0;font-size:16px;line-height:1.65;color:var(--body)}
 
