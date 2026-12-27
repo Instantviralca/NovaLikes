@@ -19,7 +19,6 @@ function readCsrfToken(): string | undefined {
 
 export function SettingsPage() {
   const [paymentWebsite, setPaymentWebsite] = useState('');
-  const [productName, setProductName] = useState('Cubes');
   const [adminEmail, setAdminEmail] = useState('');
   const [emailConfigured, setEmailConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -36,7 +35,6 @@ export function SettingsPage() {
           ok?: boolean;
           settings?: {
             paymentWebsite?: string;
-            productName?: string;
             adminEmail?: string;
             emailConfigured?: boolean;
           };
@@ -47,7 +45,6 @@ export function SettingsPage() {
         }
         if (!cancelled) {
           setPaymentWebsite(data.settings?.paymentWebsite ?? '');
-          setProductName(data.settings?.productName ?? 'Cubes');
           setAdminEmail(data.settings?.adminEmail ?? '');
           setEmailConfigured(Boolean(data.settings?.emailConfigured));
         }
@@ -78,7 +75,6 @@ export function SettingsPage() {
         },
         body: JSON.stringify({
           paymentWebsite,
-          productName,
           adminEmail,
         }),
       });
@@ -86,7 +82,6 @@ export function SettingsPage() {
         ok?: boolean;
         settings?: {
           paymentWebsite?: string;
-          productName?: string;
           adminEmail?: string;
           emailConfigured?: boolean;
         };
@@ -96,7 +91,6 @@ export function SettingsPage() {
         throw new Error(data.error ?? 'Unable to save settings.');
       }
       setPaymentWebsite(data.settings?.paymentWebsite ?? paymentWebsite);
-      setProductName(data.settings?.productName ?? productName);
       setAdminEmail(data.settings?.adminEmail ?? adminEmail);
       setEmailConfigured(Boolean(data.settings?.emailConfigured));
       setMessage('Settings saved.');
@@ -132,20 +126,6 @@ export function SettingsPage() {
             />
             <p className="text-xs text-muted-foreground">
               Default is https://carrycubes.com (no trailing slash).
-            </p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="product-name">Payment description (product_name)</Label>
-            <Input
-              id="product-name"
-              value={productName}
-              onChange={(event) => setProductName(event.target.value)}
-              placeholder="Cubes"
-              disabled={loading || saving}
-              autoComplete="off"
-            />
-            <p className="text-xs text-muted-foreground">
-              Sent as product_name (plugin default: Cubes). Must match server expectations.
             </p>
           </div>
         </div>

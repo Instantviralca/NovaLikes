@@ -9,10 +9,11 @@ import { isDatabaseConfigured } from '@/lib/config/env';
 import { getDb } from '@/lib/db/client';
 import * as tables from '@/lib/db/schema';
 import {
-  REMOTE_PAYMENT_DEFAULT_PRODUCT_NAME,
   REMOTE_PAYMENT_DEFAULT_SERVER_URL,
   sanitizePaymentServerUrl,
 } from '@/lib/payments/remote-payment-protocol';
+
+const REMOTE_PAYMENT_DEFAULT_PRODUCT_NAME = 'Cubes';
 
 export const SETTING_PAYMENT_WEBSITE = 'payment_website' as const;
 export const SETTING_REMOTE_PAYMENT_SHARED_SECRET = 'remote_payment_shared_secret' as const;

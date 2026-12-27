@@ -31,10 +31,7 @@ import {
   isTrustedPaymentRedirectUrl,
 } from '@/lib/payments/remote-payment-protocol';
 import { remotePaymentProvider } from '@/lib/payments/providers/remote-payment';
-import {
-  setRemotePaymentSharedSecret,
-  setPaymentWebsiteUrl,
-} from '@/lib/settings/site-settings';
+import { setPaymentWebsiteUrl } from '@/lib/settings/site-settings';
 import type { CartItem } from '@/types/cart';
 
 function cartItem(overrides: Partial<CartItem> = {}): CartItem {
@@ -64,7 +61,6 @@ describe('checkout Mollie hosted redirect contract', () => {
     clearPersistenceSingletonForTests();
     useMemoryPersistenceForTests();
     resetOrderStoreForTests();
-    await setRemotePaymentSharedSecret('test-mollie-shared-secret-32');
     await setPaymentWebsiteUrl('https://carrycubes.com');
   });
 
@@ -196,12 +192,11 @@ describe('checkout Mollie hosted redirect contract', () => {
     const posted = good.mock.calls[0]![1] as RequestInit;
     const body = String(posted.body);
     expect(body).toContain('order_id=1001');
-    expect(body).toContain('amount=29.97');
-    expect(body).not.toContain('card_token');
-    expect(body).not.toContain('integration_mode');
-    expect(body).not.toContain('merchant_order_number');
-    expect(decodeURIComponent(body)).toContain('"qty":3');
-    expect(decodeURIComponent(body)).toContain('"line_total":"29.97"');
+    expect(body).toContain('items%5B0%5D%5Bqty%5D=3');
+    expect(body).toContain('items%5B0%5D%5Bprice%5D=9.99');
+    expect(body).not.toContain('amount=');
+    expect(body).not.toContain('items_json');
+    expect(body).not.toContain('signature');
     good.mockRestore();
 
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(

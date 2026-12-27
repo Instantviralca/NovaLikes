@@ -1,9 +1,7 @@
 /**
- * Remote Mollie items_json must reflect lineQuantity (purchase qty).
- * Collector contract verified against Woo client: qty=get_quantity, line_total=get_total().
+ * Woo Remote Payment v1.0.3 items: qty + unit price (subtotal/qty), not line_total JSON.
  */
 
-import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import { cartLinesMatch, createCartItemId, getCartLineQuantity } from '@/lib/cart/utils';
@@ -11,9 +9,7 @@ import { normalizeLineQuantity } from '@/lib/orders/line-quantity';
 import { validateCheckoutPricing } from '@/lib/orders/pricing';
 import {
   buildRemotePaymentCreateBody,
-  buildRemotePaymentSignaturePayload,
   formatMajorAmount,
-  signRemotePaymentPayload,
 } from '@/lib/payments/remote-payment-protocol';
 import { buildRemotePaymentItems } from '@/lib/payments/providers/remote-payment';
 import type { CartItem } from '@/types/cart';
@@ -39,7 +35,6 @@ function cartItem(overrides: Partial<CartItem> = {}): CartItem {
   };
 }
 
-/** Mirror cart-context addItem merge (same package + same config → increment). */
 function addToCart(items: CartItem[], incoming: Omit<CartItem, 'id' | 'addedAt'>): CartItem[] {
   const incomingQty = normalizeLineQuantity(incoming.lineQuantity);
   const matchIndex = items.findIndex((existing) => cartLinesMatch(existing, incoming));
@@ -61,8 +56,8 @@ function addToCart(items: CartItem[], incoming: Omit<CartItem, 'id' | 'addedAt'>
   ];
 }
 
-describe('remote Mollie items_json lineQuantity contract', () => {
-  it('lineQuantity=1 produces qty=1 and unit line_total', () => {
+describe('Woo remote payment line items', () => {
+  it('lineQuantity=1 produces qty=1 and unit price', () => {
     const items = buildRemotePaymentItems([cartItem({ lineQuantity: 1, unitPrice: 999 })], {
       orderId: '1001',
       amountMinor: 999,
@@ -72,7 +67,7 @@ describe('remote Mollie items_json lineQuantity contract', () => {
         product_id: 'ig-f-1000',
         name: '1000 Instagram Followers',
         qty: 1,
-        line_total: '9.99',
+        price: '9.99',
       },
     ]);
   });
@@ -85,20 +80,19 @@ describe('remote Mollie items_json lineQuantity contract', () => {
       amountMinor: 999,
     });
     expect(items[0]?.qty).toBe(1);
-    expect(items[0]?.line_total).toBe('9.99');
+    expect(items[0]?.price).toBe('9.99');
   });
 
-  it('lineQuantity=3 produces qty=3 and full line_total $29.97', () => {
+  it('lineQuantity=3 repeats unit price 9.99 with qty 3', () => {
     const items = buildRemotePaymentItems(
       [cartItem({ lineQuantity: 3, unitPrice: 999 })],
       { orderId: '1001', amountMinor: 2997 },
     );
     expect(items[0]?.qty).toBe(3);
-    expect(items[0]?.line_total).toBe('29.97');
-    expect(formatMajorAmount(2997)).toBe('29.97');
+    expect(items[0]?.price).toBe('9.99');
   });
 
-  it('two lines preserve independent quantities and line values', () => {
+  it('two lines preserve independent quantities and unit prices', () => {
     const items = buildRemotePaymentItems(
       [
         cartItem({ lineQuantity: 3, unitPrice: 999 }),
@@ -116,93 +110,11 @@ describe('remote Mollie items_json lineQuantity contract', () => {
       { orderId: '1001', amountMinor: 4395 },
     );
     expect(items).toHaveLength(2);
-    expect(items[0]).toMatchObject({ qty: 3, line_total: '29.97' });
-    expect(items[1]).toMatchObject({ qty: 2, line_total: '13.98' });
-    const subtotal =
-      Number(items[0]!.line_total) + Number(items[1]!.line_total);
-    expect(subtotal).toBeCloseTo(43.95, 2);
+    expect(items[0]).toMatchObject({ qty: 3, price: '9.99' });
+    expect(items[1]).toMatchObject({ qty: 2, price: '6.99' });
   });
 
-  it('charged amount stays authoritative order.total; coupon applied once', () => {
-    const priced = validateCheckoutPricing({
-      items: [
-        cartItem({
-          lineQuantity: 3,
-          unitPrice: 1, // client price ignored — catalog is authoritative
-        }),
-      ],
-    });
-    // Catalog ig-f-1000 is $13.99 → 1399 minor × 3
-    expect(priced.items[0]?.lineQuantity).toBe(3);
-    expect(priced.total.amount).toBe(priced.items[0]!.unitPrice * 3);
-
-    const remoteItems = buildRemotePaymentItems(
-      [
-        cartItem({
-          lineQuantity: 3,
-          unitPrice: priced.items[0]!.unitPrice,
-        }),
-      ],
-      { orderId: '1001', amountMinor: priced.total.amount },
-    );
-    expect(remoteItems[0]?.qty).toBe(3);
-    expect(remoteItems[0]?.line_total).toBe(
-      formatMajorAmount(priced.items[0]!.unitPrice * 3),
-    );
-
-    // Coupon once on subtotal — line qty not multiplied into discount.
-    const withCoupon = validateCheckoutPricing({
-      items: [
-        cartItem({ lineQuantity: 3, unitPrice: priced.items[0]!.unitPrice }),
-        cartItem({
-          id: 'cart_2',
-          packageId: 'tt-v-hq-5000',
-          serviceId: 'tiktok-views',
-          serviceSlug: 'buy-tiktok-views',
-          serviceName: 'TikTok Views',
-          platformId: 'tiktok',
-          packageTitle: '5000 High Quality TikTok Views',
-          quantity: 5000,
-          quantityLabel: '5000 High Quality TikTok Views',
-          lineQuantity: 2,
-          unitPrice: 699,
-          configuration: { targetUrl: 'https://www.tiktok.com/@demo/video/1' },
-        }),
-      ],
-      couponCode: null,
-    });
-    const subtotalMinor = withCoupon.subtotal.amount;
-    const discountMinor = 500; // $5.00 illustrative — applied once in real coupon path
-    const chargedMinor = Math.max(0, subtotalMinor - discountMinor);
-    expect(subtotalMinor).toBe(
-      withCoupon.items[0]!.unitPrice * 3 + withCoupon.items[1]!.unitPrice * 2,
-    );
-    // items_json still full line values; amount may be discounted separately
-    const remote = buildRemotePaymentItems(
-      withCoupon.items.map((item, i) =>
-        cartItem({
-          id: `c_${i}`,
-          packageId: item.packageId,
-          serviceId: item.serviceId,
-          serviceSlug: item.serviceSlug,
-          serviceName: item.serviceName,
-          packageTitle: item.packageTitle,
-          quantity: item.quantity,
-          quantityLabel: item.quantityLabel,
-          lineQuantity: item.lineQuantity,
-          unitPrice: item.unitPrice,
-          configuration: item.configuration,
-        }),
-      ),
-      { orderId: '1001', amountMinor: chargedMinor },
-    );
-    const itemsSum = remote.reduce((s, row) => s + Number(row.line_total), 0);
-    expect(itemsSum).toBeCloseTo(subtotalMinor / 100, 2);
-    expect(formatMajorAmount(chargedMinor)).not.toBe(formatMajorAmount(subtotalMinor));
-    expect(Number(formatMajorAmount(chargedMinor))).toBeCloseTo(itemsSum - 5, 2);
-  });
-
-  it('body items_json exactly matches HMAC hash input; order_id 1001; no merchant_order_number', () => {
+  it('POST body uses bracket items fields, not items_json', () => {
     const remoteItems = buildRemotePaymentItems(
       [cartItem({ lineQuantity: 3, unitPrice: 999 })],
       { orderId: '1001', amountMinor: 2997 },
@@ -210,50 +122,27 @@ describe('remote Mollie items_json lineQuantity contract', () => {
     const body = buildRemotePaymentCreateBody({
       callbackUrl: 'https://novalikes.com/api/webhooks/remote-payment',
       returnUrl: 'https://novalikes.com/order-success',
-      cancelUrl: 'https://novalikes.com/checkout',
       orderId: '1001',
-      amountMajor: '29.97',
-      currency: 'USD',
-      productName: 'Cubes',
       items: remoteItems,
-      sharedSecret: 'abcdefghijklmnop',
-      requestTs: 1700000000,
-      requestNonce: 'nonce123',
     });
 
     expect(body.order_id).toBe('1001');
-    expect(body.amount).toBe('29.97');
-    expect(body.merchant_order_number).toBeUndefined();
-    expect(Object.keys(body)).not.toContain('merchant_order_number');
-    expect(body.card_token).toBeUndefined();
-    expect(body.integration_mode).toBeUndefined();
-    expect(Object.keys(body)).not.toContain('card_token');
-    expect(Object.keys(body)).not.toContain('integration_mode');
+    expect(body.items_json).toBeUndefined();
+    expect(body['items[0][qty]']).toBe('3');
+    expect(body['items[0][price]']).toBe('9.99');
+  });
 
-    const itemsJson = body.items_json;
-    expect(JSON.parse(itemsJson)).toEqual([
-      {
-        product_id: 'ig-f-1000',
-        name: '1000 Instagram Followers',
-        qty: 3,
-        line_total: '29.97',
-      },
-    ]);
-
-    const expectedPayload = buildRemotePaymentSignaturePayload({
-      orderId: '1001',
-      requestTs: 1700000000,
-      requestNonce: 'nonce123',
-      callbackUrl: body.callback_url,
-      returnUrl: body.return_url,
-      cancelUrl: body.cancel_url,
-      amountMajor: '29.97',
-      currency: 'USD',
-      productName: 'Cubes',
-      itemsJson,
+  it('charged amount stays authoritative order.total', () => {
+    const priced = validateCheckoutPricing({
+      items: [cartItem({ lineQuantity: 3, unitPrice: 1 })],
     });
-    expect(body.signature).toBe(signRemotePaymentPayload(expectedPayload, 'abcdefghijklmnop'));
-    expect(createHash('sha256').update(itemsJson).digest('hex')).toHaveLength(64);
+    expect(priced.total.amount).toBe(priced.items[0]!.unitPrice * 3);
+    const remoteItems = buildRemotePaymentItems(
+      [cartItem({ lineQuantity: 3, unitPrice: priced.items[0]!.unitPrice })],
+      { orderId: '1001', amountMinor: priced.total.amount },
+    );
+    expect(remoteItems[0]?.qty).toBe(3);
+    expect(remoteItems[0]?.price).toBe(formatMajorAmount(priced.items[0]!.unitPrice));
   });
 });
 

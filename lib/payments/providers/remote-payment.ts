@@ -1,24 +1,17 @@
 /**
- * WooCommerce Remote Payment provider — `payment_website/?ro=1` redirect.
+ * WooCommerce Remote Payment Client v1.0.3 — `payment_website/?ro=1` redirect.
  */
 
 import { getSiteUrlPath } from '@/lib/config/hosts';
+import { normalizeLineQuantity } from '@/lib/orders/line-quantity';
 import {
-  computeLineTotal,
-  normalizeLineQuantity,
-} from '@/lib/orders/line-quantity';
-import {
-  buildRemotePaymentCreateBody,
+  encodeWooRemotePaymentPostBody,
   formatMajorAmount,
   isTrustedPaymentRedirectUrl,
   serverEndpoint,
-  type RemotePaymentLineItem,
+  type WooRemotePaymentLineItem,
 } from '@/lib/payments/remote-payment-protocol';
-import {
-  getPaymentWebsiteUrl,
-  getRemotePaymentProductName,
-  getRemotePaymentSharedSecret,
-} from '@/lib/settings/site-settings';
+import { getPaymentWebsiteUrl } from '@/lib/settings/site-settings';
 import type { CartItem } from '@/types/cart';
 import type {
   CancelPaymentInput,
@@ -32,16 +25,16 @@ import type {
 export function buildRemotePaymentItems(
   items: CartItem[] | undefined,
   fallback: { orderId: string; amountMinor: number; description?: string },
-): RemotePaymentLineItem[] {
+): WooRemotePaymentLineItem[] {
   if (items && items.length > 0) {
     return items.map((item) => {
-      const lineQuantity = normalizeLineQuantity(item.lineQuantity);
-      const lineTotalMinor = computeLineTotal(item.unitPrice, lineQuantity);
+      const qty = normalizeLineQuantity(item.lineQuantity);
+      const safeQty = qty < 1 ? 1 : qty;
       return {
         product_id: item.packageId || item.serviceId,
         name: item.packageTitle || item.serviceName,
-        qty: lineQuantity,
-        line_total: formatMajorAmount(lineTotalMinor),
+        qty: safeQty,
+        price: formatMajorAmount(item.unitPrice),
       };
     });
   }
@@ -51,12 +44,12 @@ export function buildRemotePaymentItems(
       product_id: fallback.orderId,
       name: fallback.description ?? `Order ${fallback.orderId}`,
       qty: 1,
-      line_total: formatMajorAmount(fallback.amountMinor),
+      price: formatMajorAmount(fallback.amountMinor),
     },
   ];
 }
 
-function buildItems(input: CreatePaymentInput): RemotePaymentLineItem[] {
+function buildItems(input: CreatePaymentInput): WooRemotePaymentLineItem[] {
   return buildRemotePaymentItems(input.payload?.items, {
     orderId: input.orderId,
     amountMinor: input.amount.amount,
@@ -69,11 +62,7 @@ export const remotePaymentProvider: PaymentProvider = {
   displayName: 'Credit / Debit Card',
 
   async createPayment(input: CreatePaymentInput): Promise<CreatePaymentResult> {
-    const [paymentWebsite, sharedSecret, productName] = await Promise.all([
-      getPaymentWebsiteUrl(),
-      getRemotePaymentSharedSecret(),
-      getRemotePaymentProductName(),
-    ]);
+    const paymentWebsite = await getPaymentWebsiteUrl();
 
     if (!paymentWebsite) {
       throw new Error(
@@ -81,16 +70,11 @@ export const remotePaymentProvider: PaymentProvider = {
       );
     }
 
-    const body = buildRemotePaymentCreateBody({
+    const postBody = encodeWooRemotePaymentPostBody({
       callbackUrl: getSiteUrlPath('/api/webhooks/remote-payment'),
       returnUrl: input.successUrl,
-      cancelUrl: input.cancelUrl,
       orderId: input.orderId,
-      amountMajor: formatMajorAmount(input.amount.amount),
-      currency: input.amount.currency,
-      productName,
       items: buildItems(input),
-      sharedSecret: sharedSecret.trim() || undefined,
     });
 
     const response = await fetch(serverEndpoint(paymentWebsite, 'ro'), {
@@ -99,7 +83,7 @@ export const remotePaymentProvider: PaymentProvider = {
         'Content-Type': 'application/x-www-form-urlencoded',
         Accept: 'text/plain, */*',
       },
-      body: new URLSearchParams(body),
+      body: postBody,
       signal: AbortSignal.timeout(90_000),
     });
 

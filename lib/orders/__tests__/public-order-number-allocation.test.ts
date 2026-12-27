@@ -79,18 +79,11 @@ describe('public order number allocation (production)', () => {
     const body = buildRemotePaymentCreateBody({
       callbackUrl: 'https://novalikes.com/api/webhooks/remote-payment',
       returnUrl: 'https://novalikes.com/order-success?orderId=01001',
-      cancelUrl: 'https://novalikes.com/checkout',
       orderId: toRemoteCollectorOrderId(order.publicNumber!),
-      amountMajor: '13.99',
-      currency: 'USD',
-      productName: 'Cubes',
-      items: [{ product_id: 'ig', name: 'Followers', qty: 1, line_total: '13.99' }],
-      sharedSecret: 'test-mollie-shared-secret-32',
-      requestTs: 1_700_000_000,
-      requestNonce: 'nonce12345678',
+      items: [{ product_id: 'ig', name: 'Followers', qty: 1, price: '13.99' }],
     });
     expect(body.order_id).toBe('1001');
-    expect(body.merchant_order_number).toBeUndefined();
+    expect(body['items[0][price]']).toBe('13.99');
   });
 
   it('6: second distinct order gets 01002', async () => {
@@ -326,23 +319,15 @@ describe('public order number allocation (production)', () => {
     ).rejects.toThrow(/public_number/);
   });
 
-  it('13-14: remote payment HMAC body shape unchanged', async () => {
+  it('13-14: Woo remote POST body shape', async () => {
     const body = buildRemotePaymentCreateBody({
       callbackUrl: 'https://novalikes.com/api/webhooks/remote-payment',
       returnUrl: 'https://novalikes.com/order-success',
-      cancelUrl: 'https://novalikes.com/checkout',
       orderId: '1001',
-      amountMajor: '13.99',
-      currency: 'USD',
-      productName: 'Cubes',
-      items: [{ product_id: 'ig', name: 'Followers', qty: 1, line_total: '13.99' }],
-      sharedSecret: 'test-mollie-shared-secret-32',
-      requestTs: 1_700_000_000,
-      requestNonce: 'nonce12345678',
+      items: [{ product_id: 'ig', name: 'Followers', qty: 1, price: '13.99' }],
     });
-    expect(body.signature).toMatch(/^[a-f0-9]{64}$/);
     expect(body.order_id).toBe('1001');
-    expect(body.merchant_order_number).toBeUndefined();
+    expect(body.signature).toBeUndefined();
     expect(getEnabledPaymentProviders().map((p) => p.id)).toEqual(['remote-payment']);
   });
 

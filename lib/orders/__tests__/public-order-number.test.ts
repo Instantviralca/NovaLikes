@@ -3,8 +3,6 @@
  * Mollie webhook tests enable remote-payment via config mock.
  */
 
-import { createHmac } from 'node:crypto';
-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/config/payments', async (importOriginal) => {
@@ -52,11 +50,8 @@ import {
   useMemoryPersistenceForTests,
 } from '@/lib/persistence';
 import { buildRemotePaymentCreateBody } from '@/lib/payments/remote-payment-protocol';
-import { setRemotePaymentSharedSecret } from '@/lib/settings/site-settings';
 import { lookupTrackedOrder } from '@/lib/tracking/lookup';
 import type { Order } from '@/types/order';
-
-const SECRET = 'test-mollie-shared-secret-32';
 
 function cartItem(suffix = '1') {
   return {
@@ -88,34 +83,8 @@ async function createOrder(email: string, key?: string) {
   });
 }
 
-function signedWebhook(input: {
-  orderId: string;
-  txnId: string;
-  price: string;
-  currency: string;
-  callbackTs?: number;
-  testmode?: string;
-  signature?: string;
-}) {
-  const callbackTs = input.callbackTs ?? Math.floor(Date.now() / 1000);
-  const signature =
-    input.signature ??
-    createHmac('sha256', SECRET)
-      .update(
-        [input.orderId, input.txnId, input.price, input.currency, String(callbackTs)].join('|'),
-      )
-      .digest('hex');
-  const params = new URLSearchParams({
-    order_id: input.orderId,
-    txn_id: input.txnId,
-    price: input.price,
-    currency_code: input.currency,
-    payment_status: 'paid',
-    callback_ts: String(callbackTs),
-    signature,
-  });
-  if (input.testmode !== undefined) params.set('testmode', input.testmode);
-  return params;
+function wooRemoteWebhook(orderId: string) {
+  return new URLSearchParams({ order_id: orderId });
 }
 
 async function postWebhook(body: URLSearchParams) {
@@ -130,7 +99,6 @@ async function postWebhook(body: URLSearchParams) {
 
 beforeEach(async () => {
   process.env.IV_PERSISTENCE = 'memory';
-  process.env.REMOTE_PAYMENT_SHARED_SECRET = SECRET;
   process.env.IV_ADMIN_SESSION_SECRET = 'test-session-secret-32chars!!';
   process.env.CART_RECOVERY_TOKEN_PEPPER = 'test-cart-recovery-pepper';
   clearPersistenceSingletonForTests();
@@ -138,7 +106,6 @@ beforeEach(async () => {
   resetOrderStoreForTests();
   resetCartRecoveryStoreForTests();
   resetCartRecoverySettingsMemoryForTests();
-  await setRemotePaymentSharedSecret(SECRET);
 });
 
 afterEach(() => {
@@ -222,79 +189,30 @@ describe('production sequential public order numbers', () => {
     expect(details?.id).toBe(order.id);
   });
 
-  it('Mollie create body sends digits-only unpadded order_id (not IV-…)', () => {
+  it('Woo create body sends digits-only unpadded order_id (not IV-…)', () => {
     const body = buildRemotePaymentCreateBody({
       callbackUrl: 'https://novalikes.com/api/webhooks/remote-payment',
       returnUrl: 'https://novalikes.com/order-success?orderId=01001',
-      cancelUrl: 'https://novalikes.com/checkout',
       orderId: toRemoteCollectorOrderId(1001),
-      amountMajor: '13.99',
-      currency: 'USD',
-      productName: 'Cubes',
-      items: [{ product_id: 'ig-f-1000', name: 'Followers', qty: 1, line_total: '13.99' }],
-      sharedSecret: SECRET,
-      requestTs: 1_700_000_000,
-      requestNonce: 'abc123nonce00',
+      items: [{ product_id: 'ig-f-1000', name: 'Followers', qty: 1, price: '13.99' }],
     });
     expect(body.order_id).toBe('1001');
     expect(body.order_id).not.toMatch(/IV-/);
     expect(body.order_id).not.toMatch(/^0/);
-    expect(body.merchant_order_number).toBeUndefined();
+    expect(body['items[0][price]']).toBe('13.99');
+    expect(body.amount).toBeUndefined();
   });
 
-  it('signed webhook resolves numeric collector order_id; unsigned rejected', async () => {
+  it('Woo webhook resolves numeric collector order_id', async () => {
     const order = await createOrder('pay@example.com');
-    const price = (order.total.amount / 100).toFixed(2);
-    const mollieId = toRemoteCollectorOrderId(order.publicNumber!);
+    const collectorId = toRemoteCollectorOrderId(order.publicNumber!);
 
-    const ok = await postWebhook(
-      signedWebhook({
-        orderId: mollieId,
-        txnId: 'tr_ok_1',
-        price,
-        currency: order.total.currency,
-      }),
-    );
+    const ok = await postWebhook(wooRemoteWebhook(collectorId));
     expect(ok.status).toBe(200);
     expect((await getOrderById(order.id))?.payment?.status).toBe('paid');
 
-    const unknown = await postWebhook(
-      signedWebhook({
-        orderId: '99999',
-        txnId: 'tr_unknown',
-        price,
-        currency: order.total.currency,
-      }),
-    );
+    const unknown = await postWebhook(wooRemoteWebhook('99999'));
     expect(unknown.status).toBe(404);
-
-    const unsigned = await postWebhook(
-      signedWebhook({
-        orderId: mollieId,
-        txnId: 'tr_bad_sig',
-        price,
-        currency: order.total.currency,
-        signature: '0'.repeat(64),
-      }),
-    );
-    expect(unsigned.status).toBe(403);
-  });
-
-  it('production testmode still rejected', async () => {
-    vi.stubEnv('NODE_ENV', 'production');
-    const order = await createOrder('tm@example.com');
-    const price = (order.total.amount / 100).toFixed(2);
-    const response = await postWebhook(
-      signedWebhook({
-        orderId: toRemoteCollectorOrderId(order.publicNumber!),
-        txnId: 'tr_tm',
-        price,
-        currency: order.total.currency,
-        testmode: 'true',
-      }),
-    );
-    expect(response.status).toBe(409);
-    expect((await getOrderById(order.id))?.payment?.status).not.toBe('paid');
   });
 
   it('enables only remote payment at checkout', () => {

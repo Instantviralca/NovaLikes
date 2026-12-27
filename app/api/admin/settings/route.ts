@@ -10,10 +10,8 @@ import { isEmailConfigured } from '@/lib/config/env';
 import {
   getAdminNotificationEmail,
   getPaymentWebsiteUrl,
-  getRemotePaymentProductName,
   setAdminNotificationEmail,
   setPaymentWebsiteUrl,
-  setRemotePaymentProductName,
 } from '@/lib/settings/site-settings';
 
 export const runtime = 'nodejs';
@@ -35,16 +33,14 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
   }
 
-  const [paymentWebsite, productName, adminEmail] = await Promise.all([
+  const [paymentWebsite, adminEmail] = await Promise.all([
     getPaymentWebsiteUrl(),
-    getRemotePaymentProductName(),
     getAdminNotificationEmail(),
   ]);
   return NextResponse.json({
     ok: true,
     settings: {
       paymentWebsite,
-      productName,
       adminEmail,
       emailConfigured: isEmailConfigured(),
     },
@@ -59,16 +55,11 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
       paymentWebsite?: string;
-      productName?: string;
       adminEmail?: string;
     };
     const paymentWebsite = await setPaymentWebsiteUrl(
       body.paymentWebsite ?? (await getPaymentWebsiteUrl()),
     );
-    const productName =
-      typeof body.productName === 'string'
-        ? await setRemotePaymentProductName(body.productName)
-        : await getRemotePaymentProductName();
     const adminEmail =
       typeof body.adminEmail === 'string'
         ? await setAdminNotificationEmail(body.adminEmail)
@@ -77,7 +68,6 @@ export async function POST(request: Request) {
       ok: true,
       settings: {
         paymentWebsite,
-        productName,
         adminEmail,
         emailConfigured: isEmailConfigured(),
       },
