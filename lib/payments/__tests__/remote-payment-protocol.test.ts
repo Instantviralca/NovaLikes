@@ -23,7 +23,25 @@ describe('remote payment protocol (Woo ?ro=1)', () => {
     expect(formatMajorAmount(999)).toBe('9.99');
   });
 
-  it('builds signed create payloads', () => {
+  it('builds unsigned create payloads when no shared secret', () => {
+    const body = buildRemotePaymentCreateBody({
+      callbackUrl: 'https://novalikes.com/api/webhooks/remote-payment',
+      returnUrl: 'https://novalikes.com/order-success',
+      cancelUrl: 'https://novalikes.com/checkout?cancelled=1',
+      orderId: '1001',
+      amountMajor: '9.99',
+      currency: 'usd',
+      productName: 'Cubes',
+      items: [{ product_id: 'pkg', name: 'Followers', qty: 1, line_total: '9.99' }],
+    });
+
+    expect(body.signature).toBeUndefined();
+    expect(body.request_ts).toBeUndefined();
+    expect(body.order_id).toBe('1001');
+    expect(body.amount).toBe('9.99');
+  });
+
+  it('builds signed create payloads when shared secret is set', () => {
     const body = buildRemotePaymentCreateBody({
       callbackUrl: 'https://novalikes.com/api/webhooks/remote-payment',
       returnUrl: 'https://novalikes.com/order-success',

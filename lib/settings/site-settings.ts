@@ -146,11 +146,8 @@ export async function setRemotePaymentProductName(name: string): Promise<string>
 }
 
 export async function isRemotePaymentConfigured(): Promise<boolean> {
-  const [url, secret] = await Promise.all([
-    getPaymentWebsiteUrl(),
-    getRemotePaymentSharedSecret(),
-  ]);
-  return Boolean(url) && secret.trim().length >= 16;
+  const url = await getPaymentWebsiteUrl();
+  return Boolean(url);
 }
 
 /** Admin inbox for new orders + contact form (settings override → env). */

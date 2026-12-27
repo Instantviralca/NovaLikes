@@ -19,8 +19,6 @@ function readCsrfToken(): string | undefined {
 
 export function SettingsPage() {
   const [paymentWebsite, setPaymentWebsite] = useState('');
-  const [sharedSecret, setSharedSecret] = useState('');
-  const [sharedSecretConfigured, setSharedSecretConfigured] = useState(false);
   const [productName, setProductName] = useState('Cubes');
   const [adminEmail, setAdminEmail] = useState('');
   const [emailConfigured, setEmailConfigured] = useState(false);
@@ -38,7 +36,6 @@ export function SettingsPage() {
           ok?: boolean;
           settings?: {
             paymentWebsite?: string;
-            sharedSecretConfigured?: boolean;
             productName?: string;
             adminEmail?: string;
             emailConfigured?: boolean;
@@ -50,7 +47,6 @@ export function SettingsPage() {
         }
         if (!cancelled) {
           setPaymentWebsite(data.settings?.paymentWebsite ?? '');
-          setSharedSecretConfigured(Boolean(data.settings?.sharedSecretConfigured));
           setProductName(data.settings?.productName ?? 'Cubes');
           setAdminEmail(data.settings?.adminEmail ?? '');
           setEmailConfigured(Boolean(data.settings?.emailConfigured));
@@ -82,7 +78,6 @@ export function SettingsPage() {
         },
         body: JSON.stringify({
           paymentWebsite,
-          sharedSecret,
           productName,
           adminEmail,
         }),
@@ -91,7 +86,6 @@ export function SettingsPage() {
         ok?: boolean;
         settings?: {
           paymentWebsite?: string;
-          sharedSecretConfigured?: boolean;
           productName?: string;
           adminEmail?: string;
           emailConfigured?: boolean;
@@ -102,11 +96,9 @@ export function SettingsPage() {
         throw new Error(data.error ?? 'Unable to save settings.');
       }
       setPaymentWebsite(data.settings?.paymentWebsite ?? paymentWebsite);
-      setSharedSecretConfigured(Boolean(data.settings?.sharedSecretConfigured));
       setProductName(data.settings?.productName ?? productName);
       setAdminEmail(data.settings?.adminEmail ?? adminEmail);
       setEmailConfigured(Boolean(data.settings?.emailConfigured));
-      setSharedSecret('');
       setMessage('Settings saved.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save settings.');
@@ -140,27 +132,6 @@ export function SettingsPage() {
             />
             <p className="text-xs text-muted-foreground">
               Default is https://carrycubes.com (no trailing slash).
-            </p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="shared-secret">Shared secret</Label>
-            <Input
-              id="shared-secret"
-              type="password"
-              value={sharedSecret}
-              onChange={(event) => setSharedSecret(event.target.value)}
-              placeholder={
-                sharedSecretConfigured
-                  ? '•••••••••••••••• (leave blank to keep current)'
-                  : 'Must match the payment server plugin'
-              }
-              disabled={loading || saving}
-              autoComplete="new-password"
-            />
-            <p className="text-xs text-muted-foreground">
-              {sharedSecretConfigured
-                ? 'A shared secret is already configured. Enter a new value only to rotate it.'
-                : 'Required — at least 16 characters, identical to the server Shared Secret.'}
             </p>
           </div>
           <div className="space-y-2">

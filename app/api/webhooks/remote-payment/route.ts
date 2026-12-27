@@ -5,6 +5,7 @@ import {
   assertNoCollectorTestModeInProduction,
   formatMajorAmount,
   isCallbackTimestampFresh,
+  isRemotePaymentSigningEnabled,
   readCollectorTestMode,
   RemotePaymentTestModeRejectedError,
   verifyRemotePaymentCallbackSignature,
@@ -43,7 +44,7 @@ async function resolveOrderFromRemoteCallback(orderIdField: string): Promise<Ord
 
 /**
  * Remote payment collection server callback (Woo client compatible).
- * Verifies HMAC signature, amount, currency, then marks the order paid.
+ * Verifies amount/currency against the order; HMAC only when a shared secret is configured.
  * Production rejects trusted collector testmode=true when NODE_ENV=production
  * (IV_ENV cannot bypass this payment guard).
  */
@@ -84,27 +85,30 @@ export async function POST(request: Request) {
     const callbackTs = Number(fields.get('callback_ts') ?? 0);
     const signature = (fields.get('signature') ?? '').trim();
     const sharedSecret = await getRemotePaymentSharedSecret();
+    const signingEnabled = isRemotePaymentSigningEnabled(sharedSecret);
 
-    if (!orderId || !txnId || paymentStatus !== 'paid' || sharedSecret.length < 16) {
+    if (!orderId || !txnId || paymentStatus !== 'paid') {
       return new NextResponse('Bad Request', { status: 400 });
     }
 
-    if (!isCallbackTimestampFresh(callbackTs)) {
-      return new NextResponse('Forbidden', { status: 403 });
-    }
+    if (signingEnabled) {
+      if (!isCallbackTimestampFresh(callbackTs)) {
+        return new NextResponse('Forbidden', { status: 403 });
+      }
 
-    if (
-      !verifyRemotePaymentCallbackSignature({
-        orderId,
-        txnId,
-        price,
-        currency,
-        callbackTs,
-        signature,
-        sharedSecret,
-      })
-    ) {
-      return new NextResponse('Forbidden', { status: 403 });
+      if (
+        !verifyRemotePaymentCallbackSignature({
+          orderId,
+          txnId,
+          price,
+          currency,
+          callbackTs,
+          signature,
+          sharedSecret,
+        })
+      ) {
+        return new NextResponse('Forbidden', { status: 403 });
+      }
     }
 
     // After signature verification only — trusted collector field.

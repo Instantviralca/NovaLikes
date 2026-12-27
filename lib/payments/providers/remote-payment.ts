@@ -80,11 +80,6 @@ export const remotePaymentProvider: PaymentProvider = {
         'Payment server URL is not configured. Set it in Admin → Settings.',
       );
     }
-    if (sharedSecret.trim().length < 16) {
-      throw new Error(
-        'Remote payment shared secret is not configured. Set it in Admin → Settings.',
-      );
-    }
 
     const body = buildRemotePaymentCreateBody({
       callbackUrl: getSiteUrlPath('/api/webhooks/remote-payment'),
@@ -95,7 +90,7 @@ export const remotePaymentProvider: PaymentProvider = {
       currency: input.amount.currency,
       productName,
       items: buildItems(input),
-      sharedSecret,
+      sharedSecret: sharedSecret.trim() || undefined,
     });
 
     const response = await fetch(serverEndpoint(paymentWebsite, 'ro'), {

@@ -1,8 +1,9 @@
 /**
- * WooCommerce Remote Payment Client protocol — collector `?ro=1` + signed callback.
- * Matches wooremotepayment client flow with HMAC body for the collection server.
+ * WooCommerce Remote Payment Client protocol — collector `?ro=1`.
+ * Default: simple POST (Woo client v1 style, no HMAC).
+ * Optional: signed create + callback when a shared secret (16+ chars) is configured.
  *
- * Paid authority remains the signed callback webhook — never the browser return URL.
+ * Paid authority remains the server callback webhook — never the browser return URL.
  */
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -26,10 +27,15 @@ export type RemotePaymentCreatePayload = {
   currency: string;
   productName: string;
   items: RemotePaymentLineItem[];
-  sharedSecret: string;
+  /** When omitted or shorter than 16 chars, request is sent without signature fields. */
+  sharedSecret?: string;
   requestTs?: number;
   requestNonce?: string;
 };
+
+export function isRemotePaymentSigningEnabled(sharedSecret?: string): boolean {
+  return (sharedSecret ?? '').trim().length >= 16;
+}
 
 export function sanitizePaymentServerUrl(value: string): string {
   const trimmed = value.trim().replace(/\/$/, '');
@@ -94,14 +100,27 @@ export function signRemotePaymentPayload(payload: string, sharedSecret: string):
 export function buildRemotePaymentCreateBody(
   input: RemotePaymentCreatePayload,
 ): Record<string, string> {
-  if (input.sharedSecret.trim().length < 16) {
-    throw new Error('Remote payment shared secret is not configured.');
-  }
-
-  const requestTs = input.requestTs ?? Math.floor(Date.now() / 1000);
-  const requestNonce = input.requestNonce ?? randomBytes(12).toString('hex');
   const currency = input.currency.toUpperCase();
   const itemsJson = JSON.stringify(input.items);
+
+  const base: Record<string, string> = {
+    callback_url: input.callbackUrl,
+    return_url: input.returnUrl,
+    cancel_url: input.cancelUrl,
+    order_id: input.orderId,
+    amount: input.amountMajor,
+    currency,
+    product_name: input.productName,
+    items_json: itemsJson,
+  };
+
+  if (!isRemotePaymentSigningEnabled(input.sharedSecret)) {
+    return base;
+  }
+
+  const secret = input.sharedSecret!.trim();
+  const requestTs = input.requestTs ?? Math.floor(Date.now() / 1000);
+  const requestNonce = input.requestNonce ?? randomBytes(12).toString('hex');
   const signaturePayload = buildRemotePaymentSignaturePayload({
     orderId: input.orderId,
     requestTs,
@@ -116,17 +135,10 @@ export function buildRemotePaymentCreateBody(
   });
 
   return {
-    callback_url: input.callbackUrl,
-    return_url: input.returnUrl,
-    cancel_url: input.cancelUrl,
-    order_id: input.orderId,
-    amount: input.amountMajor,
-    currency,
-    product_name: input.productName,
-    items_json: itemsJson,
+    ...base,
     request_ts: String(requestTs),
     request_nonce: requestNonce,
-    signature: signRemotePaymentPayload(signaturePayload, input.sharedSecret),
+    signature: signRemotePaymentPayload(signaturePayload, secret),
   };
 }
 
