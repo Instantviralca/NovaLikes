@@ -121,11 +121,12 @@ export function SettingsPage() {
         title="Settings"
         description="Checkout, payment, and email notification settings."
       />
-      <AdminCard title="Mollie Remote Payment">
+      <AdminCard title="Remote Payment (Woo client)">
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            NovaLikes talks to the Mollie payment collection server the same way as the
-            WooCommerce Mollie Remote Payment Client. Stripe checkout is paused.
+            Same contract as the WooCommerce Remote Payment Client plugin (wooremotepayment):
+            POST payment_website/?ro=1, then redirect to the URL returned by the collection
+            server.
           </p>
           <div className="space-y-2">
             <Label htmlFor="payment-website">Payment server URL</Label>
@@ -151,7 +152,7 @@ export function SettingsPage() {
               placeholder={
                 sharedSecretConfigured
                   ? '•••••••••••••••• (leave blank to keep current)'
-                  : 'Must match the Mollie server plugin'
+                  : 'Must match the payment server plugin'
               }
               disabled={loading || saving}
               autoComplete="new-password"
@@ -159,11 +160,11 @@ export function SettingsPage() {
             <p className="text-xs text-muted-foreground">
               {sharedSecretConfigured
                 ? 'A shared secret is already configured. Enter a new value only to rotate it.'
-                : 'Required — at least 16 characters, identical to the Mollie server Shared Secret.'}
+                : 'Required — at least 16 characters, identical to the server Shared Secret.'}
             </p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="product-name">Mollie payment description</Label>
+            <Label htmlFor="product-name">Payment description (product_name)</Label>
             <Input
               id="product-name"
               value={productName}

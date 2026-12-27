@@ -32,7 +32,7 @@ import { AUTHORS } from '@/data/authors/registry';
 import { LEARN_SITEMAP_ENABLED } from '@/data/seo/sitemap-routes';
 import { getPublishedLearnArticleSlugs } from '@/data/learn';
 import { buildSitemapEntries } from '@/lib/seo/sitemap/build';
-import { isStripeConfigured, isEmailConfigured, validateEnv } from '@/lib/config/env';
+import { isEmailConfigured, validateEnv } from '@/lib/config/env';
 
 const prev = { ...process.env };
 
@@ -82,7 +82,7 @@ describe('Database persistence (memory driver)', () => {
   it('persists orders and contact messages', async () => {
     const order = await placeOrder({
       customer: { email: 'buyer@example.com' },
-      paymentMethodId: 'stripe',
+      paymentMethodId: 'remote-payment',
       termsAccepted: true,
       coupon: null,
       items: [cartItem()],
@@ -104,7 +104,7 @@ describe('Database persistence (memory driver)', () => {
   it('prevents duplicate orders via idempotency key', async () => {
     const input = {
       customer: { email: 'dup@example.com' },
-      paymentMethodId: 'stripe' as const,
+      paymentMethodId: 'remote-payment' as const,
       termsAccepted: true,
       coupon: null,
       items: [cartItem()],
@@ -147,7 +147,7 @@ describe('Server-side price validation', () => {
   it('rejects payment binding mismatch when marking paid', async () => {
     const order = await placeOrder({
       customer: { email: 'bind@example.com' },
-      paymentMethodId: 'stripe',
+      paymentMethodId: 'remote-payment',
       termsAccepted: true,
       coupon: null,
       items: [cartItem()],
@@ -157,7 +157,7 @@ describe('Server-side price validation', () => {
     const withSession = {
       ...order,
       payment: {
-        provider: 'stripe' as const,
+        provider: 'remote-payment' as const,
         paymentId: 'cs_order_a',
         status: 'pending' as const,
         amount: order.total,
@@ -180,7 +180,7 @@ describe('Payment verification + fulfilment gate', () => {
   it('marks paid once and blocks unpaid fulfilment eligibility', async () => {
     const order = await placeOrder({
       customer: { email: 'pay@example.com' },
-      paymentMethodId: 'stripe',
+      paymentMethodId: 'remote-payment',
       termsAccepted: true,
       coupon: null,
       items: [cartItem()],
@@ -210,7 +210,7 @@ describe('Payment verification + fulfilment gate', () => {
   it('rejects paid amount mismatch', async () => {
     const order = await placeOrder({
       customer: { email: 'badpay@example.com' },
-      paymentMethodId: 'stripe',
+      paymentMethodId: 'remote-payment',
       termsAccepted: true,
       coupon: null,
       items: [cartItem()],
@@ -229,7 +229,7 @@ describe('Payment verification + fulfilment gate', () => {
   it('records failed payment without entering fulfilment queue', async () => {
     const order = await placeOrder({
       customer: { email: 'fail@example.com' },
-      paymentMethodId: 'stripe',
+      paymentMethodId: 'remote-payment',
       termsAccepted: true,
       coupon: null,
       items: [cartItem()],
@@ -248,20 +248,17 @@ describe('Payment verification + fulfilment gate', () => {
 describe('Webhook duplicate + signature gate', () => {
   it('dedupes webhook event ids', async () => {
     const store = getPersistence();
-    expect(await store.hasProcessed('stripe', 'evt_1')).toBe(false);
+    expect(await store.hasProcessed('remote-payment', 'evt_1')).toBe(false);
     await store.markProcessed({
       id: 'wh_1',
-      provider: 'stripe',
+      provider: 'remote-payment',
       eventId: 'evt_1',
       eventType: 'checkout.session.completed',
       processedAt: new Date().toISOString(),
     });
-    expect(await store.hasProcessed('stripe', 'evt_1')).toBe(true);
+    expect(await store.hasProcessed('remote-payment', 'evt_1')).toBe(true);
   });
 
-  it('reports Stripe as disabled without secrets', () => {
-    expect(isStripeConfigured()).toBe(false);
-  });
 });
 
 describe('Email failure isolation', () => {
@@ -389,11 +386,8 @@ describe('Learn Center production content', () => {
 });
 
 describe('Env validation', () => {
-  it('never requires printing secrets and does not require Stripe keys', () => {
+  it('never requires printing secrets in validateEnv output', () => {
     const result = validateEnv();
-    expect(result.issues.some((i) => i.key === 'STRIPE_SECRET_KEY' && i.level === 'error')).toBe(
-      false,
-    );
     expect(JSON.stringify(result)).not.toMatch(/sk_live|re_/);
   });
 

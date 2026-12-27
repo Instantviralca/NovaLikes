@@ -1,11 +1,26 @@
 /**
  * Hosted Mollie checkout contract regressions (normal card path).
+ * Mollie is paused in production config — tests enable remote-payment via mock.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/config/payments', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/config/payments')>();
+  const paymentProviders = mod.paymentProviders.map((p) => {
+    if (p.id === 'remote-payment') return { ...p, enabled: true };
+    if (p.id === 'stripe') return { ...p, enabled: false };
+    return p;
+  });
+  return {
+    ...mod,
+    paymentProviders,
+    getEnabledPaymentProviders: () => paymentProviders.filter((p) => p.enabled),
+  };
+});
+
 import { executeCheckout } from '@/lib/checkout/execute';
-import { toMollieOrderId } from '@/lib/orders/public-number';
+import { toRemoteCollectorOrderId } from '@/lib/orders/public-number';
 import { getOrderByPublicNumber, resetOrderStoreForTests } from '@/lib/orders/store';
 import {
   clearPersistenceSingletonForTests,
@@ -14,7 +29,7 @@ import {
 import { paymentGatewayManager } from '@/lib/payments/manager';
 import {
   isTrustedPaymentRedirectUrl,
-} from '@/lib/payments/mollie-remote-protocol';
+} from '@/lib/payments/remote-payment-protocol';
 import { remotePaymentProvider } from '@/lib/payments/providers/remote-payment';
 import {
   setRemotePaymentSharedSecret,
@@ -63,7 +78,7 @@ describe('checkout Mollie hosted redirect contract', () => {
       paymentId: 'remote_1001',
       status: 'pending',
       provider: 'remote-payment',
-      redirectUrl: 'https://www.mollie.com/checkout/select-method/abc',
+      redirectUrl: 'https://carrycubes.com/?rop=9',
     });
 
     const result = await executeCheckout({
@@ -80,10 +95,10 @@ describe('checkout Mollie hosted redirect contract', () => {
 
     expect(result.orderId).toBe('01001');
     expect(result.paymentStatus).toBe('pending');
-    expect(result.redirectUrl).toBe('https://www.mollie.com/checkout/select-method/abc');
+    expect(result.redirectUrl).toBe('https://carrycubes.com/?rop=9');
     expect(createSpy).toHaveBeenCalledOnce();
     const input = createSpy.mock.calls[0]![1];
-    expect(input.orderId).toBe(toMollieOrderId(1001));
+    expect(input.orderId).toBe(toRemoteCollectorOrderId(1001));
     expect(input.orderId).toBe('1001');
     expect(input.orderId).not.toMatch(/^IV-/);
     expect(input.payload?.cardToken).toBeUndefined();
@@ -126,7 +141,7 @@ describe('checkout Mollie hosted redirect contract', () => {
     expect(verified.status).toBe('pending');
   });
 
-  it('trusts Mollie/collector hosts and rejects arbitrary redirects', () => {
+  it('trusts collector host and rejects arbitrary redirects', () => {
     expect(
       isTrustedPaymentRedirectUrl('https://evil.test/steal', 'https://carrycubes.com'),
     ).toBe(false);
@@ -141,14 +156,14 @@ describe('checkout Mollie hosted redirect contract', () => {
         'https://www.mollie.com/checkout/select-method/x',
         'https://carrycubes.com',
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('createPayment posts hosted body and rejects untrusted collector redirect', async () => {
     const good = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(
-        new Response('https://www.mollie.com/checkout/select-method/ok', {
+        new Response('https://carrycubes.com/checkout/step?token=ok', {
           status: 200,
           headers: { 'Content-Type': 'text/plain' },
         }),
@@ -176,7 +191,7 @@ describe('checkout Mollie hosted redirect contract', () => {
         termsAccepted: true,
       },
     });
-    expect(result.redirectUrl).toBe('https://www.mollie.com/checkout/select-method/ok');
+    expect(result.redirectUrl).toBe('https://carrycubes.com/checkout/step?token=ok');
     expect(result.status).toBe('pending');
     const posted = good.mock.calls[0]![1] as RequestInit;
     const body = String(posted.body);

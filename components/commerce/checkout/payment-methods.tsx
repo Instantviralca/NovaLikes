@@ -18,13 +18,13 @@ type PaymentMethodsProps = {
   descriptions?: Partial<Record<string, string>>;
   /** Optional chip labels for a method (e.g. Card). */
   chips?: Partial<Record<string, string[]>>;
-  /** Slot rendered under the selected method (e.g. Mollie card fields). */
+  /** Slot rendered under the selected method (optional card UI). */
   selectedSlot?: ReactNode;
 };
 
 /**
- * Payment method picker — remote card payment redirects to Mollie hosted checkout.
- * Visual: site-v2 `.pay-opt` radio cards. Mollie iframes unchanged when slotted.
+ * Payment method picker — remote card payment redirects to the collection server.
+ * Visual: site-v2 `.pay-opt` radio cards.
  */
 export function PaymentMethods({
   methods,

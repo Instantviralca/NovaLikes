@@ -1,5 +1,5 @@
 /**
- * Mark orders paid after verified Stripe (or mock) payment.
+ * Mark orders paid after verified remote payment (or mock).
  * Only paid orders enter the fulfilment queue.
  */
 
@@ -29,7 +29,7 @@ export async function markOrderPaymentStatus(input: {
     return { order: existing, duplicate: true, applied: false };
   }
 
-  // Reject cross-order binding once a real Stripe session is attached.
+  // Reject cross-order binding once a real checkout session is attached.
   // Pending placeholder ids (`pending_*`) / mock ids may be replaced by the Checkout Session id.
   const storedPaymentId = existing.payment?.paymentId;
   const hasBoundCheckoutSession =

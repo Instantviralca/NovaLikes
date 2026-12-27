@@ -8,7 +8,6 @@ import type { PlaceOrderPayload } from '@/types/checkout';
 
 export type PaymentProviderId =
   | 'remote-payment'
-  | 'stripe'
   | 'paypal'
   | 'jazzcash'
   | 'easypaisa'
@@ -70,7 +69,7 @@ export type VerifyPaymentResult = {
   status: PaymentStatus;
   amount?: MoneyAmount;
   providerReference?: string;
-  /** Bound order id from Stripe client_reference_id / metadata (when present). */
+  /** Bound order id from provider metadata (when present). */
   orderId?: string;
 };
 

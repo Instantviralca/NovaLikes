@@ -5,7 +5,7 @@
  * - Internal DB PK remains opaque (IV-…).
  * - orders.public_number is an integer sequence starting at 1001.
  * - Customer display is zero-padded to 5 digits: 1001 → "01001".
- * - Mollie Remote collector order_id is the unpadded digit string: "1001"
+ * - Remote collector order_id is the unpadded digit string: "1001"
  *   (WordPress absint() requires a positive integer — never send IV-…).
  * - Historical IV-only rows may keep public_number NULL.
  */
@@ -57,17 +57,17 @@ export function formatOrderNumber(publicNumber: number): string {
 }
 
 /**
- * Digits-only value for Mollie Remote Payment create + HMAC.
+ * Digits-only value for remote payment create + HMAC.
  * Leading zeros are omitted so callback order_id matches the signed value.
  */
-export function toMollieOrderId(publicNumber: number): string {
+export function toRemoteCollectorOrderId(publicNumber: number): string {
   if (!Number.isInteger(publicNumber) || publicNumber < 1) {
-    throw new Error(`Invalid public order number for Mollie: ${publicNumber}`);
+    throw new Error(`Invalid public order number for remote collector: ${publicNumber}`);
   }
   return String(publicNumber);
 }
 
-export function isMollieOrderIdFormat(value: string): boolean {
+export function isRemoteCollectorOrderIdFormat(value: string): boolean {
   return /^\d+$/.test(value.trim()) && Number(value.trim()) > 0;
 }
 

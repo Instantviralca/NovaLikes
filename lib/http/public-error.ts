@@ -33,8 +33,8 @@ export function publicApiErrorMessage(error: unknown, fallback = SAFE_FALLBACK):
   if (ALLOWED_PREFIXES.some((p) => msg.startsWith(p) || msg.includes(p))) {
     return msg;
   }
-  // Mollie/provider user-facing messages that are already sanitized upstream.
-  if (/^Mollie payment server returned HTTP \d{3}/.test(msg)) {
+  // Remote payment server messages that are already sanitized upstream.
+  if (/^Remote payment server returned HTTP \d{3}/.test(msg)) {
     return 'Unable to start payment. Please try again.';
   }
   if (msg.includes('untrusted redirect')) {

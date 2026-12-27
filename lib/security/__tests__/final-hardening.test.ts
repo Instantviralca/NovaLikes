@@ -87,10 +87,8 @@ describe('tools rate limiter (single-process)', () => {
 });
 
 describe('CSP report-only inventory', () => {
-  it('keeps Mollie origins and Report-Only header wiring', async () => {
-    for (const token of CSP_REQUIRED_MOLLIE_TOKENS) {
-      expect(CONTENT_SECURITY_POLICY_REPORT_ONLY).toContain(token);
-    }
+  it('keeps Report-Only CSP header wiring', async () => {
+    expect(CSP_REQUIRED_MOLLIE_TOKENS).toHaveLength(0);
     expect(CONTENT_SECURITY_POLICY_REPORT_ONLY).toContain("default-src 'self'");
     const headers = await nextConfig.headers?.();
     const global = headers!.find((entry) => entry.source === '/(.*)');

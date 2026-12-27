@@ -1,51 +1,34 @@
 /**
- * Mollie Remote Payment client protocol — hosted checkout (collector `?ro=1`).
- * Matches WooCommerce Mollie Remote Payment Client classic HMAC + Instantviral hosted flow.
- * Response body is an absolute redirect URL (collector intermediate and/or Mollie hosted).
+ * WooCommerce Remote Payment Client protocol — collector `?ro=1` + signed callback.
+ * Matches wooremotepayment client flow with HMAC body for the collection server.
  *
  * Paid authority remains the signed callback webhook — never the browser return URL.
  */
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
-export const MOLLIE_DEFAULT_SERVER_URL = 'https://carrycubes.com';
-export const MOLLIE_DEFAULT_PRODUCT_NAME = 'Cubes';
+export const REMOTE_PAYMENT_DEFAULT_SERVER_URL = 'https://carrycubes.com';
+export const REMOTE_PAYMENT_DEFAULT_PRODUCT_NAME = 'Cubes';
 
-/** @deprecated Retained for compatibility references; normal checkout uses hosted (no Components). */
-export const MOLLIE_INTEGRATION_MODE = 'components_v1';
-
-export type MollieRemoteLineItem = {
+export type RemotePaymentLineItem = {
   product_id: string | number;
   name: string;
-  /** Purchase quantity (Woo get_quantity / storefront lineQuantity). */
   qty: number;
-  /**
-   * Full line amount in major units (Woo get_total), not unit price.
-   * May sum above charged `amount` when an order-level coupon applies.
-   */
   line_total: string;
 };
 
-export type MollieCreatePayload = {
+export type RemotePaymentCreatePayload = {
   callbackUrl: string;
   returnUrl: string;
   cancelUrl: string;
-  /** Digits-only public order number string for the collector (e.g. "1001"). */
   orderId: string;
   amountMajor: string;
   currency: string;
   productName: string;
-  items: MollieRemoteLineItem[];
+  items: RemotePaymentLineItem[];
   sharedSecret: string;
   requestTs?: number;
   requestNonce?: string;
-};
-
-export type MollieHealthResult = {
-  ok: true;
-  profileId: string;
-  testmode: boolean;
-  currency: string;
 };
 
 export function sanitizePaymentServerUrl(value: string): string {
@@ -78,17 +61,7 @@ export function formatMajorAmount(amountMinor: number): string {
   return (amountMinor / 100).toFixed(2);
 }
 
-/** @deprecated Components-only helper retained for compatibility; not used by hosted checkout. */
-export function isValidMollieCardToken(token: string): boolean {
-  return /^tkn_[A-Za-z0-9]+$/.test(token);
-}
-
-/**
- * Hosted HMAC field order (Woo classic / local collector server):
- * orderId|ts|nonce|callback|return|cancel|amount|currency|productName|sha256(items_json)
- * No integration_mode, card_token, or merchant_order_number.
- */
-export function buildMollieSignaturePayload(input: {
+export function buildRemotePaymentSignaturePayload(input: {
   orderId: string;
   requestTs: number;
   requestNonce: string;
@@ -114,20 +87,22 @@ export function buildMollieSignaturePayload(input: {
   ].join('|');
 }
 
-export function signMolliePayload(payload: string, sharedSecret: string): string {
+export function signRemotePaymentPayload(payload: string, sharedSecret: string): string {
   return createHmac('sha256', sharedSecret).update(payload).digest('hex');
 }
 
-export function buildMollieCreateBody(input: MollieCreatePayload): Record<string, string> {
+export function buildRemotePaymentCreateBody(
+  input: RemotePaymentCreatePayload,
+): Record<string, string> {
   if (input.sharedSecret.trim().length < 16) {
-    throw new Error('Mollie shared secret is not configured.');
+    throw new Error('Remote payment shared secret is not configured.');
   }
 
   const requestTs = input.requestTs ?? Math.floor(Date.now() / 1000);
   const requestNonce = input.requestNonce ?? randomBytes(12).toString('hex');
   const currency = input.currency.toUpperCase();
   const itemsJson = JSON.stringify(input.items);
-  const signaturePayload = buildMollieSignaturePayload({
+  const signaturePayload = buildRemotePaymentSignaturePayload({
     orderId: input.orderId,
     requestTs,
     requestNonce,
@@ -151,14 +126,11 @@ export function buildMollieCreateBody(input: MollieCreatePayload): Record<string
     items_json: itemsJson,
     request_ts: String(requestTs),
     request_nonce: requestNonce,
-    signature: signMolliePayload(signaturePayload, input.sharedSecret),
+    signature: signRemotePaymentPayload(signaturePayload, input.sharedSecret),
   };
 }
 
-/**
- * Accept only collector-configured host (intermediate `?rop=` hop) or Mollie checkout hosts.
- * Reject arbitrary absolute URLs to prevent open redirects after place-order.
- */
+/** Only the configured payment collection server host (no third-party PSP hosts). */
 export function isTrustedPaymentRedirectUrl(
   redirectUrl: string,
   paymentServerUrl: string,
@@ -172,27 +144,17 @@ export function isTrustedPaymentRedirectUrl(
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
   if (parsed.username || parsed.password) return false;
 
-  const host = parsed.hostname.toLowerCase();
-  if (host === 'mollie.com' || host === 'www.mollie.com' || host.endsWith('.mollie.com')) {
-    return true;
-  }
-
   const server = sanitizePaymentServerUrl(paymentServerUrl);
   if (!server) return false;
-  let serverHost: string;
   try {
-    serverHost = new URL(server).hostname.toLowerCase();
+    const serverHost = new URL(server).hostname.toLowerCase();
+    return parsed.hostname.toLowerCase() === serverHost;
   } catch {
     return false;
   }
-  return host === serverHost;
 }
 
-export function buildHealthSignature(requestTs: number, sharedSecret: string): string {
-  return signMolliePayload(`health|${requestTs}`, sharedSecret);
-}
-
-export function verifyMollieCallbackSignature(input: {
+export function verifyRemotePaymentCallbackSignature(input: {
   orderId: string;
   txnId: string;
   price: string;
@@ -202,7 +164,7 @@ export function verifyMollieCallbackSignature(input: {
   sharedSecret: string;
 }): boolean {
   if (!input.signature || input.sharedSecret.length < 16) return false;
-  const expected = signMolliePayload(
+  const expected = signRemotePaymentPayload(
     [input.orderId, input.txnId, input.price, input.currency, String(input.callbackTs)].join('|'),
     input.sharedSecret,
   );
@@ -216,14 +178,13 @@ export function verifyMollieCallbackSignature(input: {
   }
 }
 
-export function isCallbackTimestampFresh(callbackTs: number, nowSec = Math.floor(Date.now() / 1000)): boolean {
+export function isCallbackTimestampFresh(
+  callbackTs: number,
+  nowSec = Math.floor(Date.now() / 1000),
+): boolean {
   return callbackTs >= nowSec - 900 && callbackTs <= nowSec + 300;
 }
 
-/**
- * Trusted collector testmode parsing — only explicit true-like values.
- * Missing/unknown does not imply test mode.
- */
 export function isCollectorTestModeFlag(value: unknown): boolean {
   if (value === true) return true;
   if (typeof value === 'number') return value === 1;
@@ -248,86 +209,21 @@ export function readCollectorTestMode(
   );
 }
 
-export class MollieTestModeRejectedError extends Error {
-  readonly code = 'mollie_testmode_rejected' as const;
+export class RemotePaymentTestModeRejectedError extends Error {
+  readonly code = 'remote_payment_testmode_rejected' as const;
 
   constructor(context: string) {
-    super(`Mollie testmode is not accepted in production (${context}).`);
-    this.name = 'MollieTestModeRejectedError';
+    super(`Collector testmode is not accepted in production (${context}).`);
+    this.name = 'RemotePaymentTestModeRejectedError';
   }
 }
 
-/**
- * Fail-closed: NODE_ENV=production must never accept collector testmode=true.
- * Payment security only — IV_ENV must not override this (including IV_ENV=test).
- */
-export function assertNoMollieTestModeInProduction(
+export function assertNoCollectorTestModeInProduction(
   testmode: boolean,
   context: string,
 ): void {
   if (process.env.NODE_ENV !== 'production') return;
   if (!testmode) return;
-  console.error('[mollie] rejected testmode payload in production', { context });
-  throw new MollieTestModeRejectedError(context);
-}
-
-export async function fetchMollieHealth(input: {
-  serverUrl: string;
-  sharedSecret: string;
-}): Promise<MollieHealthResult> {
-  const secret = input.sharedSecret.trim();
-  if (secret.length < 16) {
-    throw new Error('Mollie shared secret is not configured.');
-  }
-  const requestTs = Math.floor(Date.now() / 1000);
-  const body = new URLSearchParams({
-    request_ts: String(requestTs),
-    signature: buildHealthSignature(requestTs, secret),
-  });
-
-  const response = await fetch(serverEndpoint(input.serverUrl, 'wrp_mollie_health'), {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Accept: 'application/json, text/plain, */*',
-    },
-    body,
-    signal: AbortSignal.timeout(30_000),
-  });
-
-  const text = (await response.text()).trim();
-  type HealthJson = {
-    ok?: boolean;
-    profile_id?: string;
-    testmode?: boolean;
-    currency?: string;
-    message?: string;
-  };
-  let data: HealthJson | null = null;
-  try {
-    data = JSON.parse(text) as HealthJson;
-  } catch {
-    data = null;
-  }
-
-  if (
-    !response.ok ||
-    !data ||
-    !data.ok ||
-    !data.profile_id ||
-    !String(data.profile_id).startsWith('pfl_')
-  ) {
-    const detail = data?.message || text || `HTTP ${response.status}`;
-    throw new Error(`Mollie payment server health check failed: ${detail}`.slice(0, 280));
-  }
-
-  const testmode = Boolean(data.testmode);
-  assertNoMollieTestModeInProduction(testmode, 'mollie_health');
-
-  return {
-    ok: true,
-    profileId: data.profile_id,
-    testmode,
-    currency: String(data.currency || '').toUpperCase(),
-  };
+  console.error('[remote-payment] rejected testmode payload in production', { context });
+  throw new RemotePaymentTestModeRejectedError(context);
 }

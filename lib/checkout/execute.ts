@@ -1,5 +1,6 @@
 /**
  * Checkout orchestration — validate → persist pending order → remote payment redirect.
+ * WooCommerce Remote Payment Client compatible (`payment_website` + `?ro=1`).
  */
 
 import { allowMockPayments, isProductionRuntime } from '@/lib/config/env';
@@ -14,7 +15,7 @@ import { placeOrder, type PlaceOrderInput } from '@/lib/orders/create';
 import {
   formatOrderNumber,
   getCustomerOrderId,
-  toMollieOrderId,
+  toRemoteCollectorOrderId,
 } from '@/lib/orders/public-number';
 import { normalizeLineQuantity } from '@/lib/orders/line-quantity';
 import { getPersistence } from '@/lib/persistence';
@@ -91,7 +92,7 @@ export async function executeCheckout(
 
     const customerOrderId = getCustomerOrderId(order);
     // Collector requires absint()-safe digits (public_number), never IV-….
-    const mollieOrderId = toMollieOrderId(order.publicNumber);
+    const collectorOrderId = toRemoteCollectorOrderId(order.publicNumber);
 
     await linkOrderToCartRecovery({
       orderId: order.id,
@@ -142,7 +143,7 @@ export async function executeCheckout(
         lineCount: order.items.length,
       };
       const payment = await paymentGatewayManager.createPayment('remote-payment', {
-        orderId: mollieOrderId,
+        orderId: collectorOrderId,
         amount: order.total,
         customerEmail: order.guestEmail,
         description: `NovaLikes order ${customerOrderId}`,
@@ -159,7 +160,6 @@ export async function executeCheckout(
           totals,
           coupon: input.coupon,
           termsAccepted: input.termsAccepted,
-          // Hosted Mollie checkout — no inline cardToken / Components.
         },
       });
 
@@ -193,7 +193,7 @@ export async function executeCheckout(
       ...order,
       payment: {
         provider: 'remote-payment',
-        paymentId: `mock_${mollieOrderId}`,
+        paymentId: `mock_${collectorOrderId}`,
         status: 'paid',
         amount: order.total,
         paidAt: now,

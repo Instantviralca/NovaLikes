@@ -1,10 +1,25 @@
 /**
  * Production Mollie testmode rejection + unpaid redirect invariants.
+ * Enables remote-payment in config mock — paused in production config.
  */
 
 import { createHmac } from 'node:crypto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/config/payments', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/config/payments')>();
+  const paymentProviders = mod.paymentProviders.map((p) => {
+    if (p.id === 'remote-payment') return { ...p, enabled: true };
+    if (p.id === 'stripe') return { ...p, enabled: false };
+    return p;
+  });
+  return {
+    ...mod,
+    paymentProviders,
+    getEnabledPaymentProviders: () => paymentProviders.filter((p) => p.enabled),
+  };
+});
 
 import { POST as remotePaymentWebhook } from '@/app/api/webhooks/remote-payment/route';
 import { getEnabledPaymentProviders } from '@/config/payments';
@@ -15,13 +30,13 @@ import {
 } from '@/lib/cart-recovery';
 import { getCartRecoverySessionByPublicId } from '@/lib/cart-recovery/store';
 import {
-  assertNoMollieTestModeInProduction,
+  assertNoCollectorTestModeInProduction,
   isCollectorTestModeFlag,
-  MollieTestModeRejectedError,
+  RemotePaymentTestModeRejectedError,
   readCollectorTestMode,
-} from '@/lib/payments/mollie-remote-protocol';
+} from '@/lib/payments/remote-payment-protocol';
 import { placeOrder } from '@/lib/orders/create';
-import { toMollieOrderId } from '@/lib/orders/public-number';
+import { toRemoteCollectorOrderId } from '@/lib/orders/public-number';
 import { getOrderById, resetOrderStoreForTests } from '@/lib/orders/store';
 import {
   clearPersistenceSingletonForTests,
@@ -151,14 +166,14 @@ describe('Mollie production testmode safety', () => {
 
   it('1: NODE_ENV=production + IV_ENV=test + testmode=true is REJECTED', async () => {
     stubProductionWithIvEnvTest();
-    expect(() => assertNoMollieTestModeInProduction(true, 'iv_env_bypass')).toThrow(
-      MollieTestModeRejectedError,
+    expect(() => assertNoCollectorTestModeInProduction(true, 'iv_env_bypass')).toThrow(
+      RemotePaymentTestModeRejectedError,
     );
     const order = await createPendingOrder('iv-env-bypass@example.com');
     const price = (order.total.amount / 100).toFixed(2);
     const response = await postWebhook(
       signedWebhookBody({
-        orderId: toMollieOrderId(order.publicNumber!),
+        orderId: toRemoteCollectorOrderId(order.publicNumber!),
         txnId: 'tr_iv_env_bypass',
         price,
         currency: order.total.currency,
@@ -176,7 +191,7 @@ describe('Mollie production testmode safety', () => {
     const price = (order.total.amount / 100).toFixed(2);
     const response = await postWebhook(
       signedWebhookBody({
-        orderId: toMollieOrderId(order.publicNumber!),
+        orderId: toRemoteCollectorOrderId(order.publicNumber!),
         txnId: 'tr_test_1',
         price,
         currency: order.total.currency,
@@ -194,7 +209,7 @@ describe('Mollie production testmode safety', () => {
     const price = (order.total.amount / 100).toFixed(2);
     const response = await postWebhook(
       signedWebhookBody({
-        orderId: toMollieOrderId(order.publicNumber!),
+        orderId: toRemoteCollectorOrderId(order.publicNumber!),
         txnId: 'tr_live_1',
         price,
         currency: order.total.currency,
@@ -207,13 +222,13 @@ describe('Mollie production testmode safety', () => {
 
   it('4a: NODE_ENV=development allows signed testmode webhook', async () => {
     stubDevelopmentRuntime();
-    expect(() => assertNoMollieTestModeInProduction(true, 'unit_dev')).not.toThrow();
+    expect(() => assertNoCollectorTestModeInProduction(true, 'unit_dev')).not.toThrow();
 
     const order = await createPendingOrder('dev-buyer@example.com');
     const price = (order.total.amount / 100).toFixed(2);
     const response = await postWebhook(
       signedWebhookBody({
-        orderId: toMollieOrderId(order.publicNumber!),
+        orderId: toRemoteCollectorOrderId(order.publicNumber!),
         txnId: 'tr_dev_test_1',
         price,
         currency: order.total.currency,
@@ -227,7 +242,7 @@ describe('Mollie production testmode safety', () => {
 
   it('4b: NODE_ENV=test allows testmode helper (vitest runtime)', () => {
     stubNodeEnvTest();
-    expect(() => assertNoMollieTestModeInProduction(true, 'unit_test')).not.toThrow();
+    expect(() => assertNoCollectorTestModeInProduction(true, 'unit_test')).not.toThrow();
   });
 
   it('5: production testmode webhook cannot pay, fulfil, convert recovery, or count revenue', async () => {
@@ -249,7 +264,7 @@ describe('Mollie production testmode safety', () => {
     const price = (order.total.amount / 100).toFixed(2);
     const response = await postWebhook(
       signedWebhookBody({
-        orderId: toMollieOrderId(order.publicNumber!),
+        orderId: toRemoteCollectorOrderId(order.publicNumber!),
         txnId: 'tr_test_recovery',
         price,
         currency: order.total.currency,
@@ -276,7 +291,7 @@ describe('Mollie production testmode safety', () => {
     const price = (order.total.amount / 100).toFixed(2);
     const body = () =>
       signedWebhookBody({
-        orderId: toMollieOrderId(order.publicNumber!),
+        orderId: toRemoteCollectorOrderId(order.publicNumber!),
         txnId: 'tr_test_repeat',
         price,
         currency: order.total.currency,
@@ -296,15 +311,16 @@ describe('Mollie production testmode safety', () => {
     expect(refreshed?.status).toBe('pending');
   });
 
-  it('throws MollieTestModeRejectedError in production', () => {
+  it('throws RemotePaymentTestModeRejectedError in production', () => {
     stubProductionRuntime();
-    expect(() => assertNoMollieTestModeInProduction(true, 'unit')).toThrow(
-      MollieTestModeRejectedError,
+    expect(() => assertNoCollectorTestModeInProduction(true, 'unit')).toThrow(
+      RemotePaymentTestModeRejectedError,
     );
   });
 
-  it('keeps Stripe paused and not required', () => {
-    expect(getEnabledPaymentProviders().some((p) => p.id === 'stripe')).toBe(false);
-    expect(getEnabledPaymentProviders().map((p) => p.id)).toEqual(['remote-payment']);
+  it('enables only remote payment for checkout', async () => {
+    const { getEnabledPaymentProviders: actualEnabled } =
+      await vi.importActual<typeof import('@/config/payments')>('@/config/payments');
+    expect(actualEnabled().map((p) => p.id)).toEqual(['remote-payment']);
   });
 });

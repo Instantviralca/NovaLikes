@@ -1,10 +1,25 @@
 /**
  * Production public_number contract: 1001 → 01001, Mollie "1001", IV internal.
+ * Mollie webhook tests enable remote-payment via config mock.
  */
 
 import { createHmac } from 'node:crypto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/config/payments', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/config/payments')>();
+  const paymentProviders = mod.paymentProviders.map((p) => {
+    if (p.id === 'remote-payment') return { ...p, enabled: true };
+    if (p.id === 'stripe') return { ...p, enabled: false };
+    return p;
+  });
+  return {
+    ...mod,
+    paymentProviders,
+    getEnabledPaymentProviders: () => paymentProviders.filter((p) => p.enabled),
+  };
+});
 
 import { POST as remotePaymentWebhook } from '@/app/api/webhooks/remote-payment/route';
 import { getEnabledPaymentProviders } from '@/config/payments';
@@ -23,7 +38,7 @@ import {
   formatOrderNumber,
   getCustomerOrderId,
   parsePublicOrderNumber,
-  toMollieOrderId,
+  toRemoteCollectorOrderId,
 } from '@/lib/orders/public-number';
 import {
   getOrderById,
@@ -36,7 +51,7 @@ import {
   getPersistence,
   useMemoryPersistenceForTests,
 } from '@/lib/persistence';
-import { buildMollieCreateBody } from '@/lib/payments/mollie-remote-protocol';
+import { buildRemotePaymentCreateBody } from '@/lib/payments/remote-payment-protocol';
 import { setRemotePaymentSharedSecret } from '@/lib/settings/site-settings';
 import { lookupTrackedOrder } from '@/lib/tracking/lookup';
 import type { Order } from '@/types/order';
@@ -137,7 +152,7 @@ describe('production public order number formatting', () => {
     expect(formatOrderNumber(1002)).toBe('01002');
     expect(formatOrderNumber(9999)).toBe('09999');
     expect(formatOrderNumber(10000)).toBe('10000');
-    expect(toMollieOrderId(1001)).toBe('1001');
+    expect(toRemoteCollectorOrderId(1001)).toBe('1001');
     expect(parsePublicOrderNumber('01001')).toBe(1001);
     expect(parsePublicOrderNumber('1001')).toBe(1001);
   });
@@ -208,11 +223,11 @@ describe('production sequential public order numbers', () => {
   });
 
   it('Mollie create body sends digits-only unpadded order_id (not IV-…)', () => {
-    const body = buildMollieCreateBody({
+    const body = buildRemotePaymentCreateBody({
       callbackUrl: 'https://novalikes.com/api/webhooks/remote-payment',
       returnUrl: 'https://novalikes.com/order-success?orderId=01001',
       cancelUrl: 'https://novalikes.com/checkout',
-      orderId: toMollieOrderId(1001),
+      orderId: toRemoteCollectorOrderId(1001),
       amountMajor: '13.99',
       currency: 'USD',
       productName: 'Cubes',
@@ -230,7 +245,7 @@ describe('production sequential public order numbers', () => {
   it('signed webhook resolves numeric collector order_id; unsigned rejected', async () => {
     const order = await createOrder('pay@example.com');
     const price = (order.total.amount / 100).toFixed(2);
-    const mollieId = toMollieOrderId(order.publicNumber!);
+    const mollieId = toRemoteCollectorOrderId(order.publicNumber!);
 
     const ok = await postWebhook(
       signedWebhook({
@@ -271,7 +286,7 @@ describe('production sequential public order numbers', () => {
     const price = (order.total.amount / 100).toFixed(2);
     const response = await postWebhook(
       signedWebhook({
-        orderId: toMollieOrderId(order.publicNumber!),
+        orderId: toRemoteCollectorOrderId(order.publicNumber!),
         txnId: 'tr_tm',
         price,
         currency: order.total.currency,
@@ -282,8 +297,8 @@ describe('production sequential public order numbers', () => {
     expect((await getOrderById(order.id))?.payment?.status).not.toBe('paid');
   });
 
-  it('Stripe remains paused', () => {
-    expect(getEnabledPaymentProviders().some((p) => p.id === 'stripe')).toBe(false);
+  it('enables only remote payment at checkout', () => {
+    expect(getEnabledPaymentProviders().map((p) => p.id)).toEqual(['remote-payment']);
   });
 
   it('historical IV-only orders remain resolvable with NULL public_number', async () => {

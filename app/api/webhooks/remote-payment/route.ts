@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 
+import { getEnabledPaymentProviders } from '@/config/payments';
 import {
+  assertNoCollectorTestModeInProduction,
   formatMajorAmount,
   isCallbackTimestampFresh,
-  MollieTestModeRejectedError,
   readCollectorTestMode,
-  assertNoMollieTestModeInProduction,
-  verifyMollieCallbackSignature,
-} from '@/lib/payments/mollie-remote-protocol';
+  RemotePaymentTestModeRejectedError,
+  verifyRemotePaymentCallbackSignature,
+} from '@/lib/payments/remote-payment-protocol';
 import {
   isWebhookAlreadyProcessed,
   markOrderPaymentStatus,
@@ -24,7 +25,7 @@ import type { Order } from '@/types/order';
 
 export const runtime = 'nodejs';
 
-async function resolveOrderFromMollieCallback(orderIdField: string): Promise<Order | null> {
+async function resolveOrderFromRemoteCallback(orderIdField: string): Promise<Order | null> {
   // Payment id at create time: remote_{publicNumber digits}.
   const byPayment = await getOrderByPaymentId(`remote_${orderIdField}`);
   if (byPayment) return byPayment;
@@ -41,12 +42,19 @@ async function resolveOrderFromMollieCallback(orderIdField: string): Promise<Ord
 }
 
 /**
- * Mollie Remote Payment server callback (Woo client compatible).
+ * Remote payment collection server callback (Woo client compatible).
  * Verifies HMAC signature, amount, currency, then marks the order paid.
  * Production rejects trusted collector testmode=true when NODE_ENV=production
  * (IV_ENV cannot bypass this payment guard).
  */
 export async function POST(request: Request) {
+  if (!getEnabledPaymentProviders().some((p) => p.id === 'remote-payment')) {
+    return NextResponse.json(
+      { ok: false, error: 'Remote payments are disabled.' },
+      { status: 503 },
+    );
+  }
+
   try {
     const contentType = request.headers.get('content-type') ?? '';
     const fields = new Map<string, string>();
@@ -86,7 +94,7 @@ export async function POST(request: Request) {
     }
 
     if (
-      !verifyMollieCallbackSignature({
+      !verifyRemotePaymentCallbackSignature({
         orderId,
         txnId,
         price,
@@ -101,12 +109,12 @@ export async function POST(request: Request) {
 
     // After signature verification only — trusted collector field.
     try {
-      assertNoMollieTestModeInProduction(
+      assertNoCollectorTestModeInProduction(
         readCollectorTestMode(fields),
         'remote_payment_webhook',
       );
     } catch (error) {
-      if (error instanceof MollieTestModeRejectedError) {
+      if (error instanceof RemotePaymentTestModeRejectedError) {
         return new NextResponse('Test mode payments are not accepted in production.', {
           status: 409,
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
@@ -115,7 +123,7 @@ export async function POST(request: Request) {
       throw error;
     }
 
-    const order = await resolveOrderFromMollieCallback(orderId);
+    const order = await resolveOrderFromRemoteCallback(orderId);
     if (!order) {
       return new NextResponse('Not Found', { status: 404 });
     }
@@ -144,7 +152,7 @@ export async function POST(request: Request) {
     await recordWebhookProcessed({
       provider: 'remote-payment',
       eventId: txnId,
-      eventType: 'mollie.paid',
+      eventType: 'remote-payment.paid',
       paymentId: txnId,
     });
 

@@ -3,7 +3,7 @@
  *
  * CURRENT SINGLE-PROCESS RATE LIMITING: PASS
  * Suitable for Contabo single PM2 fork (nginx → Node). TTL prune + MAX_KEYS cap.
- * Does not apply to Mollie webhooks.
+ * Does not apply to remote payment webhooks.
  *
  * MULTI-PROCESS / MULTI-SERVER SHARED LIMITING: FUTURE INFRA HARDENING
  */
@@ -92,7 +92,6 @@ export const HTTP_RATE_LIMITS = {
   placeOrder: { limit: 8, windowMs: 10 * 60 * 1000 },
   prepareCheckout: { limit: 30, windowMs: 10 * 60 * 1000 },
   cartHandoff: { limit: 40, windowMs: 10 * 60 * 1000 },
-  mollieConfig: { limit: 60, windowMs: 10 * 60 * 1000 },
   analytics: { limit: 60, windowMs: 60 * 1000 },
   /** Customer account auth — aligned with email-code send / verify rules. */
   accountSignup: { limit: 10, windowMs: 60 * 60 * 1000 },

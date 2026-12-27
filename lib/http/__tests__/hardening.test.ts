@@ -140,9 +140,8 @@ describe('skipped / invalid service routes', () => {
 });
 
 describe('payment architecture lock', () => {
-  it('keeps Stripe paused so webhook remains hard-disabled', () => {
+  it('uses only remote payment for checkout', () => {
     const enabled = getEnabledPaymentProviders().map((p) => p.id);
-    expect(enabled).not.toContain('stripe');
-    expect(enabled.length).toBeGreaterThan(0);
+    expect(enabled).toEqual(['remote-payment']);
   });
 });

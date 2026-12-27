@@ -5,13 +5,11 @@
  * Canonical keys (preferred):
  * - DATABASE_URL
  * - NEXT_PUBLIC_SITE_URL
- * - STRIPE_SECRET_KEY / NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY / STRIPE_WEBHOOK_SECRET
  * - IV_ADMIN_PASSWORD / IV_ADMIN_SESSION_SECRET
  * - RESEND_API_KEY / EMAIL_FROM
  *
  * Accepted aliases (for operator convenience):
  * - SITE_URL → NEXT_PUBLIC_SITE_URL
- * - STRIPE_PUBLISHABLE_KEY → NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY (server checks only)
  * - ADMIN_PASSWORD → IV_ADMIN_PASSWORD
  * - SESSION_SECRET → IV_ADMIN_SESSION_SECRET
  * - RESEND_FROM_EMAIL → EMAIL_FROM
@@ -71,18 +69,6 @@ export function isSmtpConfigured(): boolean {
 
 export function isResendConfigured(): boolean {
   return present('RESEND_API_KEY') && Boolean(getEmailFrom());
-}
-
-export function getStripePublishableKey(): string | undefined {
-  return firstPresent('NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', 'STRIPE_PUBLISHABLE_KEY');
-}
-
-export function isStripeConfigured(): boolean {
-  return (
-    present('STRIPE_SECRET_KEY') &&
-    Boolean(getStripePublishableKey()) &&
-    present('STRIPE_WEBHOOK_SECRET')
-  );
 }
 
 export function isEmailConfigured(): boolean {
@@ -190,29 +176,6 @@ export function validateEnv(options: {
       key: 'NEXT_PUBLIC_SITE_URL',
       level: 'error',
       message: 'NEXT_PUBLIC_SITE_URL must use HTTPS in production.',
-    });
-  }
-
-  if (!isStripeConfigured()) {
-    // Stripe is disabled for checkout; keep as warning only if keys are partially present.
-    if (
-      present('STRIPE_SECRET_KEY') ||
-      present('NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY') ||
-      present('STRIPE_WEBHOOK_SECRET')
-    ) {
-      issues.push({
-        key: 'STRIPE_SECRET_KEY',
-        level: 'warning',
-        message:
-          'Stripe keys are incomplete or unused. Checkout uses remote payment (Admin → Settings).',
-      });
-    }
-  } else if (production && !present('NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY')) {
-    issues.push({
-      key: 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
-      level: 'warning',
-      message:
-        'Stripe publishable key missing — ignored while remote payment is the checkout provider.',
     });
   }
 

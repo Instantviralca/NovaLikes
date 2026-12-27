@@ -63,7 +63,7 @@ function cartItem() {
 async function createPendingOrder(email: string): Promise<Order> {
   return placeOrder({
     customer: { email },
-    paymentMethodId: 'stripe',
+    paymentMethodId: 'remote-payment',
     termsAccepted: true,
     coupon: null,
     items: [cartItem()],

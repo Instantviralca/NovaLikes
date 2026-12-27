@@ -1,15 +1,5 @@
 /**
- * Mollie Remote Payment provider — hosted checkout redirect.
- * Matches WooCommerce Mollie Remote Payment Client classic `?ro=1` contract.
- * Stripe remains disabled in config/payments.ts.
- *
- * Collector items_json contract (Woo client source):
- * - qty = purchase quantity (CartItem.lineQuantity; default 1)
- * - line_total = full line amount = unitPrice × lineQuantity (WC get_total())
- * Charged `amount` remains authoritative order.total (may be less after coupon).
- *
- * Response body must be an absolute trusted redirect URL (collector hop and/or Mollie).
- * Browser return URL never marks paid — signed webhook remains authority.
+ * WooCommerce Remote Payment provider — `payment_website/?ro=1` redirect.
  */
 
 import { getSiteUrlPath } from '@/lib/config/hosts';
@@ -18,14 +8,12 @@ import {
   normalizeLineQuantity,
 } from '@/lib/orders/line-quantity';
 import {
-  assertNoMollieTestModeInProduction,
-  buildMollieCreateBody,
-  fetchMollieHealth,
+  buildRemotePaymentCreateBody,
   formatMajorAmount,
   isTrustedPaymentRedirectUrl,
   serverEndpoint,
-  type MollieRemoteLineItem,
-} from '@/lib/payments/mollie-remote-protocol';
+  type RemotePaymentLineItem,
+} from '@/lib/payments/remote-payment-protocol';
 import {
   getPaymentWebsiteUrl,
   getRemotePaymentProductName,
@@ -41,14 +29,10 @@ import type {
   VerifyPaymentResult,
 } from '@/types/payment';
 
-/**
- * Map cart/order lines to collector items_json rows.
- * qty = purchase multiplier; line_total = full line major-unit amount.
- */
 export function buildRemotePaymentItems(
   items: CartItem[] | undefined,
   fallback: { orderId: string; amountMinor: number; description?: string },
-): MollieRemoteLineItem[] {
+): RemotePaymentLineItem[] {
   if (items && items.length > 0) {
     return items.map((item) => {
       const lineQuantity = normalizeLineQuantity(item.lineQuantity);
@@ -72,7 +56,7 @@ export function buildRemotePaymentItems(
   ];
 }
 
-function buildItems(input: CreatePaymentInput): MollieRemoteLineItem[] {
+function buildItems(input: CreatePaymentInput): RemotePaymentLineItem[] {
   return buildRemotePaymentItems(input.payload?.items, {
     orderId: input.orderId,
     amountMinor: input.amount.amount,
@@ -93,22 +77,16 @@ export const remotePaymentProvider: PaymentProvider = {
 
     if (!paymentWebsite) {
       throw new Error(
-        'Mollie payment server URL is not configured. Set it in Admin → Settings.',
+        'Payment server URL is not configured. Set it in Admin → Settings.',
       );
     }
     if (sharedSecret.trim().length < 16) {
       throw new Error(
-        'Mollie shared secret is not configured. Set it in Admin → Settings.',
+        'Remote payment shared secret is not configured. Set it in Admin → Settings.',
       );
     }
 
-    // Trusted collector health — block NODE_ENV=production checkout on testmode (IV_ENV cannot bypass).
-    if (process.env.NODE_ENV === 'production') {
-      const health = await fetchMollieHealth({ serverUrl: paymentWebsite, sharedSecret });
-      assertNoMollieTestModeInProduction(health.testmode, 'create_payment_health');
-    }
-
-    const body = buildMollieCreateBody({
+    const body = buildRemotePaymentCreateBody({
       callbackUrl: getSiteUrlPath('/api/webhooks/remote-payment'),
       returnUrl: input.successUrl,
       cancelUrl: input.cancelUrl,
@@ -134,17 +112,17 @@ export const remotePaymentProvider: PaymentProvider = {
       const detail = (await response.text()).trim().slice(0, 240);
       throw new Error(
         detail
-          ? `Mollie payment server returned HTTP ${response.status}: ${detail}`
-          : `Mollie payment server returned HTTP ${response.status}.`,
+          ? `Remote payment server returned HTTP ${response.status}: ${detail}`
+          : `Remote payment server returned HTTP ${response.status}.`,
       );
     }
 
     const redirectUrl = (await response.text()).trim();
     if (!redirectUrl || !/^https?:\/\//i.test(redirectUrl)) {
-      throw new Error('Mollie payment server did not return a valid redirect URL.');
+      throw new Error('Remote payment server did not return a valid redirect URL.');
     }
     if (!isTrustedPaymentRedirectUrl(redirectUrl, paymentWebsite)) {
-      throw new Error('Mollie payment server returned an untrusted redirect URL.');
+      throw new Error('Remote payment server returned an untrusted redirect URL.');
     }
 
     return {
@@ -156,7 +134,6 @@ export const remotePaymentProvider: PaymentProvider = {
   },
 
   async verifyPayment(input: VerifyPaymentInput): Promise<VerifyPaymentResult> {
-    // Return URL / browser must never mark paid.
     return {
       paymentId: input.paymentId,
       status: 'pending',

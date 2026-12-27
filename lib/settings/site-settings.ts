@@ -9,10 +9,10 @@ import { isDatabaseConfigured } from '@/lib/config/env';
 import { getDb } from '@/lib/db/client';
 import * as tables from '@/lib/db/schema';
 import {
-  MOLLIE_DEFAULT_PRODUCT_NAME,
-  MOLLIE_DEFAULT_SERVER_URL,
+  REMOTE_PAYMENT_DEFAULT_PRODUCT_NAME,
+  REMOTE_PAYMENT_DEFAULT_SERVER_URL,
   sanitizePaymentServerUrl,
-} from '@/lib/payments/mollie-remote-protocol';
+} from '@/lib/payments/remote-payment-protocol';
 
 export const SETTING_PAYMENT_WEBSITE = 'payment_website' as const;
 export const SETTING_REMOTE_PAYMENT_SHARED_SECRET = 'remote_payment_shared_secret' as const;
@@ -61,7 +61,7 @@ async function writeToDb(key: string, value: string): Promise<void> {
   memoryStore.set(key, value);
 }
 
-/** Mollie payment collection server URL (Admin setting → env → carrycubes default). */
+/** Remote payment collection server URL (Admin setting → env → default). */
 export async function getPaymentWebsiteUrl(): Promise<string> {
   const fromMemory = memoryStore.get(SETTING_PAYMENT_WEBSITE);
   if (fromMemory) return sanitizePaymentServerUrl(fromMemory);
@@ -79,13 +79,13 @@ export async function getPaymentWebsiteUrl(): Promise<string> {
     return fromEnv;
   }
 
-  return sanitizePaymentServerUrl(MOLLIE_DEFAULT_SERVER_URL);
+  return sanitizePaymentServerUrl(REMOTE_PAYMENT_DEFAULT_SERVER_URL);
 }
 
 export async function setPaymentWebsiteUrl(url: string): Promise<string> {
   const trimmed = sanitizePaymentServerUrl(url);
   if (!trimmed) {
-    throw new Error('Enter a valid Mollie payment server URL (without trailing slash).');
+    throw new Error('Enter a valid payment server URL (without trailing slash).');
   }
   await writeToDb(SETTING_PAYMENT_WEBSITE, trimmed);
   return trimmed;
@@ -136,11 +136,11 @@ export async function getRemotePaymentProductName(): Promise<string> {
     return fromEnv;
   }
 
-  return MOLLIE_DEFAULT_PRODUCT_NAME;
+  return REMOTE_PAYMENT_DEFAULT_PRODUCT_NAME;
 }
 
 export async function setRemotePaymentProductName(name: string): Promise<string> {
-  const trimmed = name.trim() || MOLLIE_DEFAULT_PRODUCT_NAME;
+  const trimmed = name.trim() || REMOTE_PAYMENT_DEFAULT_PRODUCT_NAME;
   await writeToDb(SETTING_REMOTE_PAYMENT_PRODUCT_NAME, trimmed);
   return trimmed;
 }

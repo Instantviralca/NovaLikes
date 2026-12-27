@@ -10,11 +10,11 @@ import { cartLinesMatch, createCartItemId, getCartLineQuantity } from '@/lib/car
 import { normalizeLineQuantity } from '@/lib/orders/line-quantity';
 import { validateCheckoutPricing } from '@/lib/orders/pricing';
 import {
-  buildMollieCreateBody,
-  buildMollieSignaturePayload,
+  buildRemotePaymentCreateBody,
+  buildRemotePaymentSignaturePayload,
   formatMajorAmount,
-  signMolliePayload,
-} from '@/lib/payments/mollie-remote-protocol';
+  signRemotePaymentPayload,
+} from '@/lib/payments/remote-payment-protocol';
 import { buildRemotePaymentItems } from '@/lib/payments/providers/remote-payment';
 import type { CartItem } from '@/types/cart';
 
@@ -207,7 +207,7 @@ describe('remote Mollie items_json lineQuantity contract', () => {
       [cartItem({ lineQuantity: 3, unitPrice: 999 })],
       { orderId: '1001', amountMinor: 2997 },
     );
-    const body = buildMollieCreateBody({
+    const body = buildRemotePaymentCreateBody({
       callbackUrl: 'https://novalikes.com/api/webhooks/remote-payment',
       returnUrl: 'https://novalikes.com/order-success',
       cancelUrl: 'https://novalikes.com/checkout',
@@ -240,7 +240,7 @@ describe('remote Mollie items_json lineQuantity contract', () => {
       },
     ]);
 
-    const expectedPayload = buildMollieSignaturePayload({
+    const expectedPayload = buildRemotePaymentSignaturePayload({
       orderId: '1001',
       requestTs: 1700000000,
       requestNonce: 'nonce123',
@@ -252,7 +252,7 @@ describe('remote Mollie items_json lineQuantity contract', () => {
       productName: 'Cubes',
       itemsJson,
     });
-    expect(body.signature).toBe(signMolliePayload(expectedPayload, 'abcdefghijklmnop'));
+    expect(body.signature).toBe(signRemotePaymentPayload(expectedPayload, 'abcdefghijklmnop'));
     expect(createHash('sha256').update(itemsJson).digest('hex')).toHaveLength(64);
   });
 });

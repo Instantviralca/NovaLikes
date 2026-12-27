@@ -2,14 +2,14 @@
  * Production public_number allocation + NULL-order repair on idempotent retry.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getEnabledPaymentProviders } from '@/config/payments';
 import { placeOrder } from '@/lib/orders/create';
 import {
   formatOrderNumber,
   getCustomerOrderId,
-  toMollieOrderId,
+  toRemoteCollectorOrderId,
 } from '@/lib/orders/public-number';
 import { parseSequenceNextvalResult } from '@/lib/orders/sequence-nextval';
 import {
@@ -23,7 +23,7 @@ import {
   getPersistence,
   useMemoryPersistenceForTests,
 } from '@/lib/persistence';
-import { buildMollieCreateBody } from '@/lib/payments/mollie-remote-protocol';
+import { buildRemotePaymentCreateBody } from '@/lib/payments/remote-payment-protocol';
 import type { Order } from '@/types/order';
 
 function cartItem(suffix = '1') {
@@ -74,13 +74,13 @@ describe('public order number allocation (production)', () => {
     expect((await getOrderById(order.id))?.publicNumber).toBe(1001);
     expect(getCustomerOrderId(order)).toBe('01001');
     expect(formatOrderNumber(order.publicNumber!)).toBe('01001');
-    expect(toMollieOrderId(order.publicNumber!)).toBe('1001');
+    expect(toRemoteCollectorOrderId(order.publicNumber!)).toBe('1001');
 
-    const body = buildMollieCreateBody({
+    const body = buildRemotePaymentCreateBody({
       callbackUrl: 'https://novalikes.com/api/webhooks/remote-payment',
       returnUrl: 'https://novalikes.com/order-success?orderId=01001',
       cancelUrl: 'https://novalikes.com/checkout',
-      orderId: toMollieOrderId(order.publicNumber!),
+      orderId: toRemoteCollectorOrderId(order.publicNumber!),
       amountMajor: '13.99',
       currency: 'USD',
       productName: 'Cubes',
@@ -219,7 +219,7 @@ describe('public order number allocation (production)', () => {
     expect(repaired.id).toBe('IV-MTOJP6Z3-U5OI');
     expect(repaired.publicNumber).toBe(1001);
     expect(getCustomerOrderId(repaired)).toBe('01001');
-    expect(toMollieOrderId(repaired.publicNumber!)).toBe('1001');
+    expect(toRemoteCollectorOrderId(repaired.publicNumber!)).toBe('1001');
   });
 
   it('9: concurrent repair cannot assign two public numbers to the same order', async () => {
@@ -326,8 +326,8 @@ describe('public order number allocation (production)', () => {
     ).rejects.toThrow(/public_number/);
   });
 
-  it('13-14: Mollie HMAC path unchanged shape; Stripe remains paused', () => {
-    const body = buildMollieCreateBody({
+  it('13-14: remote payment HMAC body shape unchanged', async () => {
+    const body = buildRemotePaymentCreateBody({
       callbackUrl: 'https://novalikes.com/api/webhooks/remote-payment',
       returnUrl: 'https://novalikes.com/order-success',
       cancelUrl: 'https://novalikes.com/checkout',
@@ -343,7 +343,7 @@ describe('public order number allocation (production)', () => {
     expect(body.signature).toMatch(/^[a-f0-9]{64}$/);
     expect(body.order_id).toBe('1001');
     expect(body.merchant_order_number).toBeUndefined();
-    expect(getEnabledPaymentProviders().some((p) => p.id === 'stripe')).toBe(false);
+    expect(getEnabledPaymentProviders().map((p) => p.id)).toEqual(['remote-payment']);
   });
 
   it('15: analytics/cart recovery interfaces still present on persistence', () => {

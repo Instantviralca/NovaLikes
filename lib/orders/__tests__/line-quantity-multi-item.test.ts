@@ -18,7 +18,7 @@ import {
   stripLineQuantityFromConfiguration,
 } from '@/lib/orders/line-quantity';
 import { validateCheckoutPricing } from '@/lib/orders/pricing';
-import { formatOrderNumber, toMollieOrderId } from '@/lib/orders/public-number';
+import { formatOrderNumber, toRemoteCollectorOrderId } from '@/lib/orders/public-number';
 import { toPublicTrackedOrder } from '@/lib/tracking/lookup';
 import type { CartItem } from '@/types/cart';
 import type { Order, OrderLineItem } from '@/types/order';
@@ -253,6 +253,6 @@ describe('admin + track projections', () => {
 describe('public number + mollie contracts unchanged', () => {
   it('keeps 01001 display and mollie digits 1001', () => {
     expect(formatOrderNumber(1001)).toBe('01001');
-    expect(toMollieOrderId(1001)).toBe('1001');
+    expect(toRemoteCollectorOrderId(1001)).toBe('1001');
   });
 });
