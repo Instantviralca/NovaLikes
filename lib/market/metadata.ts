@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import type { CoreServiceSlug } from '@/lib/i18n/config';
 import { absoluteUrl, buildCanonicalUrl } from '@/lib/seo/metadata/canonical';
 import { buildPageMetadata } from '@/lib/seo/metadata/build';
-import { getBareCorePath, hreflangMapWithMarket, localizeMarketHref } from '@/lib/market/paths';
+import { indexableHreflangAlternates } from '@/lib/seo/indexability';
+import { getBareCorePath, localizeMarketHref } from '@/lib/market/paths';
 import {
   isPrimaryMarket,
   MARKET_HREFLANG,
@@ -29,7 +30,7 @@ export function buildMarketMetadata(options: {
     : pathname;
   const languages: Record<string, string> = {};
   for (const [code, path] of Object.entries(
-    hreflangMapWithMarket(getBareCorePath(pathname)),
+    indexableHreflangAlternates(getBareCorePath(pathname)),
   )) {
     languages[code] = absoluteUrl(path);
   }

@@ -13,7 +13,14 @@ export {
   validateLastModified,
   findDuplicateSitemapUrls,
   findIndexableRoutesNotInSitemapAllowlist,
+  validateHreflangReciprocity,
 } from '@/lib/seo/sitemap/validate';
+export {
+  isPublicPathIndexable,
+  isEnglishPublicPathIndexable,
+  indexableHreflangAlternates,
+  robotsPolicyForPublicPath,
+} from '@/lib/seo/indexability';
 export {
   findOrphanSitemapPages,
   findUnsafeInternalLinks,

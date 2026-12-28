@@ -37,7 +37,11 @@ export type SitemapIssueKind =
   | 'registry_missing'
   | 'internal_link_to_noindex'
   | 'internal_link_to_skipped'
-  | 'robots_misconfigured';
+  | 'robots_misconfigured'
+  | 'hreflang_non_indexable'
+  | 'hreflang_canonical_mismatch'
+  | 'hreflang_missing_return'
+  | 'hreflang_not_reciprocal';
 
 export type SitemapIssue = {
   kind: SitemapIssueKind;

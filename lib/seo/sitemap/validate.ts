@@ -11,12 +11,14 @@ import {
   getMetadataByRoute,
 } from '@/lib/seo/metadata/getters';
 import {
+  absoluteUrl,
   buildCanonicalUrl,
   normalizeCanonicalPath,
 } from '@/lib/seo/metadata/canonical';
 import { isCoreLocalizedPath, isLocalizedLocale } from '@/lib/i18n/config';
 import { parseLocalePath } from '@/lib/i18n/paths';
 import { parseMarketPath } from '@/lib/market/paths';
+import { isPublicPathIndexable } from '@/lib/seo/indexability';
 import { buildSitemapEntries } from '@/lib/seo/sitemap/build';
 import { validateSitemapUrl } from '@/lib/seo/sitemap/validate-url';
 import type { SitemapIssue } from '@/types/sitemap';
@@ -116,7 +118,16 @@ export function findNoindexSitemapEntries(
   const issues: SitemapIssue[] = [];
 
   for (const entry of entries) {
-    const path = new URL(entry.url).pathname || '/';
+    const path = decodeSitemapPath(entry.url);
+    if (!isPublicPathIndexable(path)) {
+      issues.push({
+        kind: 'noindex_in_sitemap',
+        route: path,
+        url: entry.url,
+        detail: `Non-indexable route ${path} appears in the sitemap`,
+      });
+      continue;
+    }
     const meta = getMetadataByRoute(path);
     if (meta && (!meta.indexable || !meta.robots.index)) {
       issues.push({
@@ -126,6 +137,72 @@ export function findNoindexSitemapEntries(
         sourceFile: meta.sourceFile,
         detail: `Noindex route ${path} appears in the sitemap`,
       });
+    }
+  }
+
+  return issues;
+}
+
+/** Every hreflang alternate must be indexable and reciprocate across the cluster. */
+export function validateHreflangReciprocity(
+  entries: MetadataRoute.Sitemap = buildSitemapEntries(),
+): SitemapIssue[] {
+  const issues: SitemapIssue[] = [];
+  const byUrl = new Map<string, MetadataRoute.Sitemap[number]>();
+  for (const entry of entries) {
+    byUrl.set(entry.url, entry);
+  }
+
+  for (const entry of entries) {
+    const languages = entry.alternates?.languages;
+    if (!languages) continue;
+
+    const selfPath = decodeSitemapPath(entry.url);
+
+    for (const [code, href] of Object.entries(languages)) {
+      if (!href) continue;
+      const targetPath = decodeSitemapPath(href);
+      if (!isPublicPathIndexable(targetPath)) {
+        issues.push({
+          kind: 'hreflang_non_indexable',
+          url: entry.url,
+          route: selfPath,
+          detail: `hreflang="${code}" points to non-indexable URL ${href}`,
+        });
+        continue;
+      }
+
+      const expected = absoluteUrl(targetPath);
+      if (!sitemapUrlsEqual(expected, href)) {
+        issues.push({
+          kind: 'hreflang_canonical_mismatch',
+          url: entry.url,
+          detail: `hreflang="${code}" href ${href} does not match canonical ${expected}`,
+        });
+      }
+
+      const other = byUrl.get(href);
+      const reverse = other?.alternates?.languages;
+      if (!reverse) {
+        issues.push({
+          kind: 'hreflang_missing_return',
+          url: entry.url,
+          detail: `hreflang cluster missing return link from ${href} for ${entry.url}`,
+        });
+        continue;
+      }
+
+      const selfAbsolute = absoluteUrl(selfPath);
+      const returnHref = Object.entries(reverse).find(
+        ([, u]) => typeof u === 'string' && sitemapUrlsEqual(u, selfAbsolute),
+      );
+      if (!returnHref) {
+        issues.push({
+          kind: 'hreflang_not_reciprocal',
+          url: entry.url,
+          detail: `${href} does not list a return hreflang to ${selfAbsolute}`,
+        });
+      }
     }
   }
 

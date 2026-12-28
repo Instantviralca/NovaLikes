@@ -51,12 +51,15 @@ function isExcludedRoute(route: string): boolean {
   );
 }
 
-function parseLastModified(iso: string | undefined): Date {
-  if (!iso) return new Date('2026-07-12T00:00:00.000Z');
+function parseLastModified(iso: string | undefined): Date | undefined {
+  if (!iso) return undefined;
   const date = new Date(iso);
-  return Number.isNaN(date.getTime())
-    ? new Date('2026-07-12T00:00:00.000Z')
-    : date;
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+function withOptionalSiteFloor(date: Date | undefined): Date | undefined {
+  if (!date) return undefined;
+  return withSiteContentFloor(date);
 }
 
 function changeFrequencyFor(route: string, pageType: string): SitemapChangeFrequency {
@@ -107,7 +110,7 @@ export function getIndexableRoutes(): IndexableRoute[] {
     result.push({
       route: normalized,
       canonicalUrl: buildCanonicalUrl(entry.canonicalPath),
-      lastModified: withSiteContentFloor(parseLastModified(entry.updatedAt)),
+      lastModified: withOptionalSiteFloor(parseLastModified(entry.updatedAt)),
       changeFrequency: changeFrequencyFor(normalized, entry.pageType),
       priority: priorityFor(normalized, entry.pageType, Boolean(service?.featured)),
       pageType: entry.pageType,
@@ -135,7 +138,7 @@ export function getAuthorSitemapRoutes(): IndexableRoute[] {
   const index: IndexableRoute = {
     route: normalizeCanonicalPath(authorsIndexPath()),
     canonicalUrl: buildCanonicalUrl(authorsIndexPath()),
-    lastModified: withSiteContentFloor(parseLastModified(undefined)),
+    lastModified: undefined,
     changeFrequency: 'monthly',
     priority: 0.55,
     pageType: 'learn',
@@ -145,7 +148,7 @@ export function getAuthorSitemapRoutes(): IndexableRoute[] {
   const profiles = authors.map((author) => ({
     route: normalizeCanonicalPath(authorPath(author.slug)),
     canonicalUrl: buildCanonicalUrl(author.seo.canonicalPath || authorPath(author.slug)),
-    lastModified: withSiteContentFloor(parseLastModified(author.joinedAt)),
+    lastModified: withOptionalSiteFloor(parseLastModified(author.joinedAt)),
     changeFrequency: 'monthly' as SitemapChangeFrequency,
     priority: 0.5,
     pageType: 'learn' as const,
@@ -164,7 +167,7 @@ export function getTagSitemapRoutes(): IndexableRoute[] {
     .map((tag) => ({
       route: normalizeCanonicalPath(tagPath(tag.slug)),
       canonicalUrl: buildCanonicalUrl(tagPath(tag.slug)),
-      lastModified: withSiteContentFloor(parseLastModified(undefined)),
+      lastModified: undefined,
       changeFrequency: 'weekly' as SitemapChangeFrequency,
       priority: 0.45,
       pageType: 'learn' as const,
@@ -186,7 +189,7 @@ export function getFutureLearnSitemapRoutes(): IndexableRoute[] {
       lastModified:
         publicDates.sitemapLastModified !== undefined
           ? withSiteContentFloor(publicDates.sitemapLastModified)
-          : withSiteContentFloor(parseLastModified(undefined)),
+          : undefined,
       changeFrequency: 'monthly' as SitemapChangeFrequency,
       priority: article.featured ? 0.7 : 0.6,
       pageType: 'learn' as const,
@@ -202,7 +205,7 @@ export function getFutureLearnSitemapRoutes(): IndexableRoute[] {
       return {
         route: normalizeCanonicalPath(`/learn/${category.slug}`),
         canonicalUrl: buildCanonicalUrl(`/learn/${category.slug}`),
-        lastModified: withSiteContentFloor(parseLastModified(entry?.updatedAt)),
+        lastModified: withOptionalSiteFloor(parseLastModified(entry?.updatedAt)),
         changeFrequency: 'weekly' as SitemapChangeFrequency,
         priority: 0.65,
         pageType: 'learn' as const,

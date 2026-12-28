@@ -7,7 +7,7 @@ import type { Metadata } from 'next';
 import { seoSiteConfig } from '@/config/seo';
 import { isApprovedServiceSlug } from '@/data/linking/approved-services';
 import { isCoreLocalizedPath, isEnglishOnlyLearnPath } from '@/lib/i18n/config';
-import { getBareCorePath, hreflangMapWithMarket } from '@/lib/market/paths';
+import { indexableHreflangAlternates } from '@/lib/seo/indexability';
 import {
   absoluteUrl,
   buildCanonicalUrl,
@@ -22,13 +22,13 @@ import type { MetadataEntry, SeoRobotsPolicy } from '@/types/seo-metadata';
 
 function alternateLanguages(path: string): Record<string, string> | undefined {
   if (!isCoreLocalizedPath(path) || isEnglishOnlyLearnPath(path)) return undefined;
-  /** Strip `/uk`, `/ca`, etc. so service hreflang keys match unprefixed English slugs. */
-  const bareForHreflang = getBareCorePath(path);
-  const languages: Record<string, string> = {};
-  for (const [code, href] of Object.entries(hreflangMapWithMarket(bareForHreflang))) {
-    languages[code] = absoluteUrl(href);
+  const languages = indexableHreflangAlternates(path);
+  if (Object.keys(languages).length === 0) return undefined;
+  const absolute: Record<string, string> = {};
+  for (const [code, href] of Object.entries(languages)) {
+    absolute[code] = absoluteUrl(href);
   }
-  return languages;
+  return absolute;
 }
 
 export type BuildPageMetadataInput = {

@@ -20,6 +20,7 @@ import {
   serializeUrlSet,
   SITEMAP_GROUP_IDS,
   validateRobotsRules,
+  validateHreflangReciprocity,
   validateSitemapCanonicals,
 } from '@/lib/seo/sitemap';
 
@@ -55,6 +56,10 @@ describe('Sitemap index architecture', () => {
     expect(getSitemapUrl()).toBe('https://novalikes.com/sitemap.xml');
     expect(validateRobotsRules().sitemapUrl).toBe('https://novalikes.com/sitemap.xml');
     expect(validateRobotsRules().valid).toBe(true);
+  });
+
+  it('keeps hreflang reciprocity valid across markets, locales, and services', () => {
+    expect(validateHreflangReciprocity(entries)).toEqual([]);
   });
 
   it('partitions the full inventory with no missing or cross-group duplicates', () => {

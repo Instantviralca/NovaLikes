@@ -7,6 +7,7 @@
 import type { MetadataRoute } from 'next';
 
 import { listPublishedCmsPublicArticles } from '@/lib/cms/learn-bridge';
+import { isPublicPathIndexable } from '@/lib/seo/indexability';
 import { absoluteUrl } from '@/lib/seo/metadata/canonical';
 import { buildSitemapEntries } from '@/lib/seo/sitemap/build';
 import { SITE_CONTENT_RELEASED_AT } from '@/lib/seo/sitemap/routes';
@@ -22,7 +23,9 @@ export async function getProductionSitemapEntries(): Promise<MetadataRoute.Sitem
   try {
     const cms = await listPublishedCmsPublicArticles();
     for (const article of cms) {
-      const url = absoluteUrl(`/learn/${article.slug}`);
+      const path = `/learn/${article.slug}`;
+      if (!isPublicPathIndexable(path)) continue;
+      const url = absoluteUrl(path);
       if (seen.has(url) || article.seo.noindex) continue;
       seen.add(url);
       entries.push({
