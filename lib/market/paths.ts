@@ -13,10 +13,10 @@ import {
   MARKET_HREFLANG,
   MARKET_PREFIXES,
   MARKETS,
-  MARKET_SERVICE_PAGES_INDEXABLE,
   PRIMARY_MARKETS,
   type Market,
 } from '@/lib/market/config';
+import { isMarketGeoPathInHreflang } from '@/lib/market/indexability-policy';
 import { localizeHref, parseLocalePath, stripLocalePrefix } from '@/lib/i18n/paths';
 
 export type ParsedMarketPath = {
@@ -111,9 +111,8 @@ export function resolvePublicHref(
 }
 
 /**
- * Full hreflang map including en-GB/en-CA/en-AU for the homepage when
- * MARKET_SERVICE_PAGES_INDEXABLE is false, or for all market-eligible core paths
- * when it is true. `/us` redirects to root English and is never advertised.
+ * Full hreflang map. Primary-market alternates follow per-market indexability
+ * (UK services indexed; CA/AU services omitted). `/us` is never advertised.
  */
 export function hreflangMapWithMarket(pathname: string): Record<string, string> {
   const bare = stripMarketPrefix(pathname);
@@ -125,10 +124,8 @@ export function hreflangMapWithMarket(pathname: string): Record<string, string> 
   hrefs['x-default'] = localizeHref(bare, DEFAULT_LOCALE);
 
   if (isMarketCorePath(bare)) {
-    const includeMarketAlternates =
-      bare === '/' || MARKET_SERVICE_PAGES_INDEXABLE;
-    if (includeMarketAlternates) {
-      for (const market of PRIMARY_MARKETS) {
+    for (const market of PRIMARY_MARKETS) {
+      if (isMarketGeoPathInHreflang(market, bare)) {
         hrefs[MARKET_HREFLANG[market]] = localizeMarketHref(bare, market);
       }
     }

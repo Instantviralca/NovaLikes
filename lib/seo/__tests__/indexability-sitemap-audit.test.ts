@@ -41,6 +41,24 @@ describe('Shared public indexability', () => {
     expect(isPublicPathIndexable('/us/buy-instagram-followers')).toBe(false);
   });
 
+  it('indexes UK services but not CA/AU service pages', () => {
+    expect(isPublicPathIndexable('/uk/buy-instagram-followers')).toBe(true);
+    expect(isPublicPathIndexable('/ca/buy-instagram-followers')).toBe(false);
+    expect(isPublicPathIndexable('/au/buy-instagram-followers')).toBe(false);
+    expect(robotsPolicyForPublicPath('/ca/buy-instagram-followers')).toMatchObject({
+      index: false,
+      follow: true,
+    });
+  });
+
+  it('noindexes Learn tag archives with follow', () => {
+    expect(isPublicPathIndexable('/learn/tag/algorithm')).toBe(false);
+    expect(robotsPolicyForPublicPath('/learn/tag/algorithm')).toMatchObject({
+      index: false,
+      follow: true,
+    });
+  });
+
   it('omits Learn from localized hreflang clusters', () => {
     expect(indexableHreflangAlternates('/learn')).toEqual({});
     expect(indexableHreflangAlternates('/learn/tiktok-seo')).toEqual({});
@@ -68,6 +86,7 @@ describe('Sitemap inventory audit (static)', () => {
   it('partitions the full inventory across child sitemaps', () => {
     const report = assertSitemapPartitionComplete(entries);
     expect(report.ok).toBe(true);
-    expect(report.total).toBeGreaterThanOrEqual(280);
+    expect(report.total).toBe(254);
+    expect(entries).toHaveLength(254);
   });
 });

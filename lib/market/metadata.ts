@@ -9,9 +9,9 @@ import {
   isPrimaryMarket,
   MARKET_HREFLANG,
   MARKET_OG_LOCALE,
-  MARKET_SERVICE_PAGES_INDEXABLE,
   type Market,
 } from '@/lib/market/config';
+import { robotsForMarketGeoPath } from '@/lib/market/indexability-policy';
 
 export function buildMarketMetadata(options: {
   market: Market;
@@ -76,19 +76,18 @@ export function marketServiceMetadata(
     title,
     description,
   });
-  const noindexMarketService =
-    isPrimaryMarket(market) && !MARKET_SERVICE_PAGES_INDEXABLE;
-  if (!noindexMarketService) {
+  const geoRobots = robotsForMarketGeoPath(market, `/${slug}`);
+  if (geoRobots.index) {
     return base;
   }
   return {
     ...base,
     robots: {
       index: false,
-      follow: true,
+      follow: geoRobots.follow,
       googleBot: {
         index: false,
-        follow: true,
+        follow: geoRobots.follow,
       },
     },
   };

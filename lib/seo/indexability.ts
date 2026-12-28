@@ -5,8 +5,6 @@
 
 import { SITEMAP_EXCLUSION_PREFIXES } from '@/data/seo/sitemap-routes';
 import { isApprovedServiceSlug } from '@/data/linking/approved-services';
-import { LEARN_TAG_PAGES_ENABLED } from '@/config/learn-taxonomy';
-import { getTagBySlug } from '@/lib/learn/taxonomy/getters';
 import { getActiveAuthors } from '@/lib/authors/getters';
 import { getPublishedLearnArticleRecords } from '@/data/learn/articles';
 import {
@@ -16,16 +14,20 @@ import {
 } from '@/lib/i18n/config';
 import { parseLocalePath } from '@/lib/i18n/paths';
 import {
+  isMarket,
+  isMarketCorePath,
+  isPrimaryMarket,
+  type Market,
+} from '@/lib/market/config';
+import {
+  isMarketGeoPathIndexable,
+  robotsForMarketGeoPath,
+} from '@/lib/market/indexability-policy';
+import {
   getBareCorePath,
   hreflangMapWithMarket,
   parseMarketPath,
 } from '@/lib/market/paths';
-import {
-  isMarket,
-  isMarketCorePath,
-  isPrimaryMarket,
-  MARKET_SERVICE_PAGES_INDEXABLE,
-} from '@/lib/market/config';
 import { normalizeCanonicalPath } from '@/lib/seo/metadata/canonical';
 import { getMetadataByRoute } from '@/lib/seo/metadata/getters';
 import type { SeoRobotsPolicy } from '@/types/seo-metadata';
@@ -46,10 +48,7 @@ function registryAllowsIndex(path: string): boolean {
 function isEnglishLearnPathIndexable(path: string): boolean {
   if (path === '/learn') return registryAllowsIndex('/learn');
   if (path.startsWith('/learn/tag/')) {
-    if (!LEARN_TAG_PAGES_ENABLED) return false;
-    const slug = path.slice('/learn/tag/'.length);
-    const tag = getTagBySlug(slug);
-    return Boolean(tag && tag.articleCount > 0);
+    return false;
   }
   if (path.startsWith('/learn/')) {
     if (registryAllowsIndex(path)) return true;
@@ -85,7 +84,7 @@ export function isEnglishPublicPathIndexable(pathname: string): boolean {
 }
 
 /**
- * Whether a public pathname (English, /es/…, /uk/…, etc.) should be indexed and appear in the sitemap.
+ * Whether a public pathname should be indexed and appear in the XML sitemap.
  */
 export function isPublicPathIndexable(pathname: string): boolean {
   const path = normalizeCanonicalPath(pathname);
@@ -95,14 +94,10 @@ export function isPublicPathIndexable(pathname: string): boolean {
   if (marketParsed.market && isMarket(marketParsed.market)) {
     if (!isMarketCorePath(marketParsed.pathname)) return false;
     if (!isPrimaryMarket(marketParsed.market)) return false;
-    if (
-      marketParsed.pathname !== '/' &&
-      marketParsed.pathname.startsWith('/buy-') &&
-      !MARKET_SERVICE_PAGES_INDEXABLE
-    ) {
-      return false;
-    }
-    return isEnglishPublicPathIndexable(marketParsed.pathname);
+    return isMarketGeoPathIndexable(
+      marketParsed.market as Market,
+      marketParsed.pathname,
+    );
   }
 
   const localeParsed = parseLocalePath(path);
@@ -115,24 +110,36 @@ export function isPublicPathIndexable(pathname: string): boolean {
   return isEnglishPublicPathIndexable(path);
 }
 
-/** Robots policy for HTML metadata and crawl audits (mirrors middleware overrides). */
+/** Learn tag archives: crawlable, not indexed. */
+export function isLearnTagArchivePath(pathname: string): boolean {
+  const path = normalizeCanonicalPath(pathname);
+  return path.startsWith('/learn/tag/') && path.length > '/learn/tag/'.length;
+}
+
+/** Robots policy for HTML metadata and crawl audits. */
 export function robotsPolicyForPublicPath(pathname: string): SeoRobotsPolicy {
+  const path = normalizeCanonicalPath(pathname);
+
+  if (isLearnTagArchivePath(path)) {
+    return { index: false, follow: true };
+  }
+
+  const marketParsed = parseMarketPath(path);
+  if (marketParsed.market && isPrimaryMarket(marketParsed.market)) {
+    const geoRobots = robotsForMarketGeoPath(
+      marketParsed.market as Market,
+      marketParsed.pathname,
+    );
+    if (!geoRobots.index) {
+      return { index: false, follow: geoRobots.follow };
+    }
+  }
+
   if (!isPublicPathIndexable(pathname)) {
     return { index: false, follow: false };
   }
 
-  const marketParsed = parseMarketPath(pathname);
-  if (
-    marketParsed.market &&
-    isPrimaryMarket(marketParsed.market) &&
-    !MARKET_SERVICE_PAGES_INDEXABLE &&
-    marketParsed.pathname !== '/' &&
-    marketParsed.pathname.startsWith('/buy-')
-  ) {
-    return { index: false, follow: true };
-  }
-
-  const meta = getMetadataByRoute(normalizeCanonicalPath(pathname));
+  const meta = getMetadataByRoute(path);
   if (meta?.robots) return meta.robots;
   return { index: true, follow: true };
 }

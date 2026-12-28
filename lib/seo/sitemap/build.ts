@@ -7,7 +7,8 @@ import type { MetadataRoute } from 'next';
 import { CORE_SERVICE_SLUGS, LOCALIZED_LOCALES } from '@/lib/i18n/config';
 import { COMPANY_PATHS, CORE_PATHS, LEGAL_PATHS, TOOL_PATHS } from '@/lib/i18n/core-paths';
 import { localizeHref } from '@/lib/i18n/paths';
-import { MARKET_SERVICE_PAGES_INDEXABLE, PRIMARY_MARKETS } from '@/lib/market/config';
+import { PRIMARY_MARKETS, type Market } from '@/lib/market/config';
+import { isMarketGeoPathIndexable } from '@/lib/market/indexability-policy';
 import { localizeMarketHref } from '@/lib/market/paths';
 import { isCoreLocalizedPath, isEnglishOnlyLearnPath } from '@/lib/i18n/config';
 import {
@@ -173,7 +174,7 @@ export function buildSitemapEntries(): MetadataRoute.Sitemap {
 
   for (const market of PRIMARY_MARKETS) {
     for (const corePath of ['/', ...CORE_SERVICE_SLUGS.map((slug) => `/${slug}`)] as const) {
-      if (corePath !== '/' && !MARKET_SERVICE_PAGES_INDEXABLE) {
+      if (!isMarketGeoPathIndexable(market as Market, corePath)) {
         continue;
       }
       const marketPath = localizeMarketHref(corePath, market);

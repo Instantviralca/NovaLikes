@@ -37,12 +37,8 @@ describe('Learn tag archives', () => {
     }
   });
 
-  it('excludes empty tags from XML sitemap, HTML sitemap, and llms.txt', () => {
-    const tagRoutes = getTagSitemapRoutes();
-    for (const route of tagRoutes) {
-      const slug = route.route.replace('/learn/tag/', '');
-      expect(getTagBySlug(slug)?.articleCount ?? 0).toBeGreaterThan(0);
-    }
+  it('excludes learn tag archives from XML sitemap, HTML sitemap, and llms.txt', () => {
+    expect(getTagSitemapRoutes()).toEqual([]);
     const emptyTagSlugs = LEARN_TAGS.filter(
       (tag) => (getTagBySlug(tag.slug)?.articleCount ?? 0) === 0,
     ).map((tag) => tag.slug);

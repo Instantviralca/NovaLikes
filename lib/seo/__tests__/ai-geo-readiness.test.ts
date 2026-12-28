@@ -126,17 +126,10 @@ describe('Structured data and discovery file guards', () => {
     expect(urls).not.toContain('youtube');
   });
 
-  it('excludes empty Learn tag archives from the sitemap', () => {
-    const tagRoutes = getTagSitemapRoutes();
-    for (const route of tagRoutes) {
-      const slug = route.route.replace('/learn/tag/', '');
-      expect(getTagBySlug(slug)?.articleCount ?? 0).toBeGreaterThan(0);
-    }
-    for (const tag of LEARN_TAGS) {
-      if ((getTagBySlug(tag.slug)?.articleCount ?? 0) === 0) {
-        expect(tagRoutes.some((route) => route.route.endsWith(`/${tag.slug}`))).toBe(false);
-      }
-    }
+  it('excludes all Learn tag archives from the sitemap', () => {
+    expect(getTagSitemapRoutes()).toEqual([]);
+    const urls = buildSitemapEntries().map((entry) => entry.url).join('\n');
+    expect(urls).not.toContain('/learn/tag/');
   });
 });
 

@@ -269,7 +269,7 @@ describe('Categories & Tags System — Document 15.04', () => {
     expect(getDiscoverableTags().map((tag) => tag.slug)).toEqual(['algorithm']);
     expect(getPopularTags().map((tag) => tag.slug)).toEqual(['algorithm']);
     expect(getTagMetadata('algorithm').robots).toMatchObject({
-      index: true,
+      index: false,
       follow: true,
     });
     expect(getTagMetadata('followers').robots).toMatchObject({

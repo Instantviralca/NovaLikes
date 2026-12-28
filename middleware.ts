@@ -23,9 +23,9 @@ import {
   MARKET_HEADER,
   MARKET_HREFLANG,
   MARKET_PATH_HEADER,
-  MARKET_SERVICE_PAGES_INDEXABLE,
   type Market,
 } from '@/lib/market/config';
+import { isMarketGeoPathIndexable } from '@/lib/market/indexability-policy';
 import {
   isBlockedMarketAlias,
   marketInternalPath,
@@ -155,11 +155,13 @@ export async function middleware(request: NextRequest) {
     response.headers.set('content-language', MARKET_HREFLANG[parsedMarket.market as Market]);
     const slug = parsedMarket.pathname.slice(1);
     if (
-      !MARKET_SERVICE_PAGES_INDEXABLE &&
       isPrimaryMarket(parsedMarket.market as Market) &&
-      parsedMarket.pathname !== '/' &&
       parsedMarket.pathname.startsWith('/buy-') &&
-      isCoreServiceSlug(slug)
+      isCoreServiceSlug(slug) &&
+      !isMarketGeoPathIndexable(
+        parsedMarket.market as Market,
+        parsedMarket.pathname,
+      )
     ) {
       response.headers.set('x-robots-tag', 'noindex, follow');
     }

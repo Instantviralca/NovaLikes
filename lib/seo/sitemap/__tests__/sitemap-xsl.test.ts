@@ -80,8 +80,7 @@ describe('Sitemap XML presentation (XSL)', () => {
     expect(partition.sum).toBe(partition.total);
     expect(partition.duplicates).toEqual([]);
     expect(partition.missing).toEqual([]);
-    const marketUrlCount = PRIMARY_MARKETS.length * (1 + CORE_SERVICE_SLUGS.length);
-    expect(buckets.markets).toHaveLength(marketUrlCount);
+    expect(buckets.markets).toHaveLength(3 + CORE_SERVICE_SLUGS.length);
     expect(validateSitemapCanonicals(entries)).toHaveLength(0);
     expect(findOrphanSitemapPages(entries)).toHaveLength(0);
     expect(
@@ -95,6 +94,6 @@ describe('Sitemap XML presentation (XSL)', () => {
     const marketsXml = serializeUrlSet(buckets.markets);
     expect(marketsXml).toContain('hreflang="en-GB"');
     expect(marketsXml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
-    expect((marketsXml.match(/<url>/g) ?? []).length).toBe(marketUrlCount);
+    expect((marketsXml.match(/<url>/g) ?? []).length).toBe(3 + CORE_SERVICE_SLUGS.length);
   });
 });

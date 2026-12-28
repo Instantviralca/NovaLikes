@@ -71,19 +71,29 @@ describe('Sitemap index architecture', () => {
     expect(findDuplicateSitemapUrls(entries)).toHaveLength(0);
   });
 
-  it('places exactly 33 primary-market URLs (uk/ca/au × 11) in markets.xml and nowhere else', () => {
-    expect(buckets.markets).toHaveLength(PRIMARY_MARKETS.length * (1 + CORE_SERVICE_SLUGS.length));
+  it('places 13 primary-market URLs in markets.xml (3 homes + 10 UK services)', () => {
+    expect(buckets.markets).toHaveLength(3 + CORE_SERVICE_SLUGS.length);
     for (const market of PRIMARY_MARKETS) {
       expect(
         buckets.markets.some((entry) => entry.url === `https://novalikes.com/${market}`),
       ).toBe(true);
-      for (const slug of CORE_SERVICE_SLUGS) {
-        expect(
-          buckets.markets.some(
-            (entry) => entry.url === `https://novalikes.com/${market}/${slug}`,
-          ),
-        ).toBe(true);
-      }
+    }
+    for (const slug of CORE_SERVICE_SLUGS) {
+      expect(
+        buckets.markets.some(
+          (entry) => entry.url === `https://novalikes.com/uk/${slug}`,
+        ),
+      ).toBe(true);
+      expect(
+        buckets.markets.some(
+          (entry) => entry.url === `https://novalikes.com/ca/${slug}`,
+        ),
+      ).toBe(false);
+      expect(
+        buckets.markets.some(
+          (entry) => entry.url === `https://novalikes.com/au/${slug}`,
+        ),
+      ).toBe(false);
     }
     // /us stays out of the sitemap (canonicalizes to root English).
     expect(
@@ -167,8 +177,10 @@ describe('Sitemap index architecture', () => {
     expect(marketsXml).toContain('hreflang="en-CA"');
     expect(marketsXml).toContain('hreflang="en-AU"');
     expect(marketsXml).toContain('https://novalikes.com/uk/buy-instagram-followers');
-    expect(marketsXml).toContain('https://novalikes.com/ca/buy-instagram-followers');
-    expect(marketsXml).toContain('https://novalikes.com/au/buy-instagram-followers');
+    expect(marketsXml).toContain('https://novalikes.com/ca');
+    expect(marketsXml).toContain('https://novalikes.com/au');
+    expect(marketsXml).not.toContain('https://novalikes.com/ca/buy-instagram-followers');
+    expect(marketsXml).not.toContain('https://novalikes.com/au/buy-instagram-followers');
     expect(marketsXml).not.toContain('https://novalikes.com/us/buy-instagram-followers');
   });
 
