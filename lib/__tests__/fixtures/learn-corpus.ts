@@ -14,6 +14,7 @@ export const POST_LAUNCH_LEARN_SLUGS = [
   'how-many-followers-to-make-money-on-tiktok',
   'how-to-get-more-views-on-tiktok',
   'tiktok-shadowban',
+  'instagram-shadowban',
 ] as const;
 
 export const EXPECTED_LIVE_LEARN_ARTICLE_COUNT =
