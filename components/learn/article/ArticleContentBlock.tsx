@@ -17,6 +17,23 @@ type ArticleContentBlockProps = {
   block: ArticleContentBlock;
 };
 
+function InlineLinkAnchor({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
+  if (/^https?:\/\//i.test(href)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer">
+        {children}
+      </a>
+    );
+  }
+  return <Link href={href}>{children}</Link>;
+}
+
 function renderTextWithInlineLinks(
   text: string,
   links: ArticleInlineLink[] | undefined,
@@ -32,6 +49,7 @@ function renderTextWithInlineLinks(
         start: index,
         end: index + link.label.length,
         label: text.slice(index, index + link.label.length),
+        external: link.external,
       };
     })
     .filter((item): item is NonNullable<typeof item> => Boolean(item))
@@ -46,16 +64,53 @@ function renderTextWithInlineLinks(
     if (match.start > cursor) {
       nodes.push(text.slice(cursor, match.start));
     }
-    // Link styling comes from `.prose a` (site-v2).
     nodes.push(
-      <Link key={`inl-${index}-${match.href}`} href={match.href}>
+      <InlineLinkAnchor key={`inl-${index}-${match.href}`} href={match.href}>
         {match.label}
-      </Link>,
+      </InlineLinkAnchor>,
     );
     cursor = match.end;
   });
   if (cursor < text.length) nodes.push(text.slice(cursor));
   return nodes;
+}
+
+/** Supports `**bold**` markers and multiple inline links on the same string. */
+export function renderArticleInlineText(
+  text: string,
+  links: ArticleInlineLink[] | undefined,
+): ReactNode {
+  const segments = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
+  if (segments.length === 1) {
+    return renderTextWithInlineLinks(text, links);
+  }
+  return segments.map((segment, segmentIndex) => {
+    if (segment.startsWith('**') && segment.endsWith('**')) {
+      const inner = segment.slice(2, -2);
+      return (
+        <strong key={`b-${segmentIndex}`}>
+          {renderTextWithInlineLinks(inner, links)}
+        </strong>
+      );
+    }
+    return (
+      <span key={`t-${segmentIndex}`}>
+        {renderTextWithInlineLinks(segment, links)}
+      </span>
+    );
+  });
+}
+
+function listItemLinks(
+  block: Extract<ArticleContentBlock, { type: 'bulleted_list' | 'numbered_list' }>,
+  itemIndex: number,
+): ArticleInlineLink[] | undefined {
+  const links = block.inlineItemLinks?.filter((link) => link.itemIndex === itemIndex);
+  if (!links || links.length === 0) return undefined;
+  return links.map((link) => ({
+    href: link.href,
+    label: link.label,
+  }));
 }
 
 const CALLOUT_ICONS: Record<CalloutVariant, LucideIcon> = {
@@ -164,7 +219,7 @@ function ResponsiveTable({
 export function ArticleContentBlockView({ block }: ArticleContentBlockProps) {
   switch (block.type) {
     case 'paragraph':
-      return <p>{renderTextWithInlineLinks(block.text, block.inlineLinks)}</p>;
+      return <p>{renderArticleInlineText(block.text, block.inlineLinks)}</p>;
     case 'heading': {
       const Tag = block.headingLevel === 2 ? 'h2' : 'h3';
       return <Tag id={block.anchorId}>{block.text}</Tag>;
@@ -181,15 +236,7 @@ export function ArticleContentBlockView({ block }: ArticleContentBlockProps) {
             }
           >
             {block.items.map((item, itemIndex) => {
-              const itemLink = block.inlineItemLinks?.find(
-                (link) => link.itemIndex === itemIndex,
-              );
-              const content = renderTextWithInlineLinks(
-                item,
-                itemLink
-                  ? [{ href: itemLink.href, label: itemLink.label }]
-                  : undefined,
-              );
+              const content = renderArticleInlineText(item, listItemLinks(block, itemIndex));
               return (
                 <li
                   key={`${itemIndex}-${item.slice(0, 24)}`}
@@ -223,21 +270,11 @@ export function ArticleContentBlockView({ block }: ArticleContentBlockProps) {
         <>
           {block.leadIn ? <p>{block.leadIn}</p> : null}
           <ol>
-            {block.items.map((item, itemIndex) => {
-              const itemLink = block.inlineItemLinks?.find(
-                (link) => link.itemIndex === itemIndex,
-              );
-              return (
-                <li key={`${itemIndex}-${item.slice(0, 24)}`}>
-                  {renderTextWithInlineLinks(
-                    item,
-                    itemLink
-                      ? [{ href: itemLink.href, label: itemLink.label }]
-                      : undefined,
-                  )}
-                </li>
-              );
-            })}
+            {block.items.map((item, itemIndex) => (
+              <li key={`${itemIndex}-${item.slice(0, 24)}`}>
+                {renderArticleInlineText(item, listItemLinks(block, itemIndex))}
+              </li>
+            ))}
           </ol>
         </>
       );

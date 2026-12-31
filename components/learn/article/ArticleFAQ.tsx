@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react';
 
+import { renderArticleInlineText } from '@/components/learn/article/ArticleContentBlock';
 import type { ArticleFaqItem } from '@/types/learn-article-blocks';
 
 type ArticleFAQProps = {
@@ -27,7 +28,7 @@ export function ArticleFAQ({ title = 'Frequently asked questions', items }: Arti
                 <Minus className="ic mi" strokeWidth={2.5} aria-hidden="true" />
               </span>
             </summary>
-            <p>{item.answer}</p>
+            <p>{renderArticleInlineText(item.answer, item.inlineLinks)}</p>
           </details>
         ))}
       </div>

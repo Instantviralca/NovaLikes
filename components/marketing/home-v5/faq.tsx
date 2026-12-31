@@ -6,7 +6,7 @@ import { SplitTitle } from '@/components/marketing/home-v5/split-title';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { loadUi } from '@/lib/i18n/content/load';
 
-const WHATSAPP_URL = 'https://wa.me/447454758272';
+const WHATSAPP_URL = 'https://wa.me/447366980115';
 
 export function HomeV5Faq({
   content = HOME_V5,

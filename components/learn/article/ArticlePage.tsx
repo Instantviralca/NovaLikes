@@ -41,7 +41,9 @@ export function ArticlePage({
   const relatedList = related.articles.filter(
     (item) => item.slug !== prepared.article.slug,
   );
-  const closingCta = getLearnArticleClosingCta(prepared.article);
+  const closingCta = prepared.article.hideServicePromotions
+    ? null
+    : getLearnArticleClosingCta(prepared.article);
   const { intro, body } = splitArticleIntro(prepared.blocks);
   const tabs = getCategories()
     .filter((item) => item.articleCount > 0)
@@ -79,15 +81,21 @@ export function ArticlePage({
                 items={prepared.article.keyTakeaways}
               />
 
-              {body.length > 0 ? <ArticleContent blocks={body} /> : null}
+              {body.length > 0 ? (
+                <div className="article-body">
+                  <ArticleContent blocks={body} />
+                </div>
+              ) : null}
             </div>
 
             <ArticleFAQ items={prepared.article.faqs} />
 
-            <RelatedServices
-              services={related.services}
-              prominentCta={prepared.article.serviceCta}
-            />
+            {prepared.article.hideServicePromotions ? null : (
+              <RelatedServices
+                services={related.services}
+                prominentCta={prepared.article.serviceCta}
+              />
+            )}
 
             <RelatedArticles
               articles={relatedList}

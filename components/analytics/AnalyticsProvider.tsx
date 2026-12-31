@@ -11,7 +11,10 @@ import {
   AnalyticsContext,
   type AnalyticsContextValue,
 } from '@/components/analytics/AnalyticsContext';
-import { AnalyticsDebugPanel } from '@/components/analytics/AnalyticsDebugPanel';
+import {
+  AnalyticsDebugPanel,
+  isAnalyticsDebugPanelEnabled,
+} from '@/components/analytics/AnalyticsDebugPanel';
 import { AnalyticsErrorBoundary } from '@/components/analytics/AnalyticsErrorBoundary';
 import { PageViewTracker } from '@/components/analytics/PageViewTracker';
 import {
@@ -76,9 +79,11 @@ export function AnalyticsProvider({ children }: AnalyticsProviderProps) {
       <AnalyticsContext.Provider value={value}>
         {children}
         <PageViewTracker />
-        <AnalyticsErrorBoundary>
-          <AnalyticsDebugPanel />
-        </AnalyticsErrorBoundary>
+        {isAnalyticsDebugPanelEnabled() ? (
+          <AnalyticsErrorBoundary>
+            <AnalyticsDebugPanel />
+          </AnalyticsErrorBoundary>
+        ) : null}
         {/* Consent guard kept mounted for future optional script slots */}
         <AnalyticsConsentGuard category="analytics">
           <span data-analytics-consent="analytics" hidden />

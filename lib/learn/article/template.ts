@@ -540,7 +540,9 @@ export function prepareArticleForRender(
     article.blocks,
   );
   const blocksWithAnchors = withHeadingAnchors(sanitized);
-  const { blocks } = applyContextualLinksToBlocks(article, blocksWithAnchors);
+  const blocks = article.suppressContextualLinks
+    ? blocksWithAnchors
+    : applyContextualLinksToBlocks(article, blocksWithAnchors).blocks;
   const toc = generateTableOfContents(blocks);
   const issues = [
     ...sanitizeIssues,

@@ -30,6 +30,7 @@ export type ArticleFaqItem = {
   id: string;
   question: string;
   answer: string;
+  inlineLinks?: ArticleInlineLink[];
   /**
    * When true and the FAQ is visibly rendered, FAQPage schema may include it.
    * Defaults to false — Document 15.07.

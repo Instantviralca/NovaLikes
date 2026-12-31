@@ -49,6 +49,8 @@ export function toPublicLearnArticle(
     keyTakeaways: [...(article.keyTakeaways ?? [])],
     faqs: [...(article.faqs ?? [])],
     serviceCta: article.serviceCta,
+    suppressContextualLinks: article.suppressContextualLinks,
+    hideServicePromotions: article.hideServicePromotions,
     status: 'published',
   };
 }

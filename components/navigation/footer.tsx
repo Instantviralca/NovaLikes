@@ -315,7 +315,7 @@ export function Footer({
 
       <div className="copy">
         <p>
-          © 2026 {site.name}. {ui.footer.allRightsReserved} {site.name} is operated by{' '}
+          © {new Date().getFullYear()} {site.name}. {ui.footer.allRightsReserved} {site.name} is operated by{' '}
           {site.company.legalName} · Company No. {site.company.companyNumber} ·{' '}
           {site.company.addressDisplay} · WhatsApp{' '}
           <a

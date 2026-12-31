@@ -14,7 +14,10 @@ import type { LearnTocItem, PublicLearnArticle } from '@/types/learn';
 type ArticleSidebarProps = {
   tocItems?: LearnTocItem[];
   /** Current article: drives the category CTA and the "More in {category}" list. */
-  article?: Pick<PublicLearnArticle, 'category' | 'categoryName' | 'slug'>;
+  article?: Pick<
+    PublicLearnArticle,
+    'category' | 'categoryName' | 'slug' | 'hideServicePromotions'
+  >;
   children?: ReactNode;
 };
 
@@ -53,19 +56,21 @@ export function ArticleSidebar({
       <div className="side-sticky">
         <TableOfContents items={tocItems} />
 
-        <div className="side-cta">
-          <span className="gm" aria-hidden="true">
-            <Heart size={18} fill="currentColor" strokeWidth={0} />
-          </span>
-          <p className="side-cta-title">{cta.title}</p>
-          <p>{cta.body}</p>
-          <Link className="btn block" href={cta.primary.href}>
-            {cta.primary.label}
-          </Link>
-          <Link className="tlink" href={cta.secondary.href}>
-            {cta.secondary.label} <ArrowRight className="ic" aria-hidden="true" />
-          </Link>
-        </div>
+        {article?.hideServicePromotions ? null : (
+          <div className="side-cta">
+            <span className="gm" aria-hidden="true">
+              <Heart size={18} fill="currentColor" strokeWidth={0} />
+            </span>
+            <p className="side-cta-title">{cta.title}</p>
+            <p>{cta.body}</p>
+            <Link className="btn block" href={cta.primary.href}>
+              {cta.primary.label}
+            </Link>
+            <Link className="tlink" href={cta.secondary.href}>
+              {cta.secondary.label} <ArrowRight className="ic" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
 
         {more.length > 0 && article ? (
           <div className="side-list">

@@ -11,8 +11,10 @@ import type { LearnArticleRecord } from '@/types/learn';
 import { estimateReadingTimeMinutes } from '@/lib/learn/reading-time';
 
 const SLUG = 'instagram-shadowban';
-const PUBLISHED_AT = '2026-12-31T15:00:00.000Z';
+/** 1 Jan 2027 (UTC), shown on-page and in Article schema. */
+const PUBLISHED_AT = '2027-01-01T00:00:00.000Z';
 const IMAGE_DIR = `/assets/images/learn/${SLUG}`;
+const FEATURED_IMAGE = `${IMAGE_DIR}/featured-account-status-2027.jpg`;
 
 const IG_RANKING =
   'https://about.instagram.com/blog/announcements/instagram-ranking-explained/';
@@ -60,28 +62,39 @@ function paragraph(
   };
 }
 
-function bullets(id: string, items: string[]): ArticleContentBlock {
-  return { id, type: 'bulleted_list', items, order: nextOrder() };
+function bullets(
+  id: string,
+  items: string[],
+  inlineItemLinks?: Array<{ itemIndex: number; href: string; label: string }>,
+): ArticleContentBlock {
+  return {
+    id,
+    type: 'bulleted_list',
+    items,
+    order: nextOrder(),
+    ...(inlineItemLinks ? { inlineItemLinks } : {}),
+  };
 }
 
-function steps(id: string, items: string[]): ArticleContentBlock {
-  return { id, type: 'numbered_list', items, order: nextOrder() };
+function steps(
+  id: string,
+  items: string[],
+  inlineItemLinks?: Array<{ itemIndex: number; href: string; label: string }>,
+): ArticleContentBlock {
+  return {
+    id,
+    type: 'numbered_list',
+    items,
+    order: nextOrder(),
+    ...(inlineItemLinks ? { inlineItemLinks } : {}),
+  };
 }
 
 const BLOCKS: ArticleContentBlock[] = [
   paragraph(
     'p-answer',
-    'An Instagram shadowban usually means your posts cannot be recommended to people who do not follow you. Your followers may still see them. Open Account Status in the app to check. If something is flagged, edit it, delete it or ask for a review.',
+    "An Instagram shadowban usually means your posts can't be recommended to people who don't follow you. Your followers may still see them. Open Account Status in the app to check. If something is flagged, edit it, delete it or ask for a review.",
   ),
-
-  heading('h-glance', 'At a glance', 2),
-  bullets('ul-glance', [
-    '“Shadowban” is not an official label. Instagram’s term is recommendation eligibility.',
-    'You need a professional account to see your eligibility in Account Status.',
-    'A clean Account Status with falling reach points to a different problem.',
-    'Instagram publishes no fixed length for a shadowban. For unoriginal content, it uses a rolling 30-day window.',
-    'A review of removed content can take up to 90 days.',
-  ]),
 
   heading('h-real', 'Is an Instagram shadowban real?', 2),
   paragraph(
@@ -99,15 +112,15 @@ const BLOCKS: ArticleContentBlock[] = [
     'Picture an account that normally reaches 2,000 followers and 8,000 other people per post. After losing eligibility, it might still reach the 2,000. The other 8,000 would mostly vanish. (Those numbers are an example, not data from a real account.)',
   ),
 
-  heading('h-check', 'How to check if you are shadowbanned', 2),
+  heading('h-check', "How to check if you're shadowbanned", 2),
   paragraph(
     'p-check-1',
-    'Account Status is the only check that comes from Instagram itself. Outside “shadowban tester” sites cannot see your eligibility, so skip any that ask for your password.',
+    "Account Status is the only check that comes from Instagram itself. Outside “shadowban tester” sites can't see your eligibility, so skip any that ask for your password.",
   ),
   paragraph(
     'p-check-2',
-    'On Android or iPhone, Instagram’s help page gives this path:',
-    [{ href: IG_ACCOUNT_STATUS_MOBILE, label: 'Instagram’s help page', external: true }],
+    "On Android or iPhone, Instagram's help page gives this path:",
+    [{ href: IG_ACCOUNT_STATUS_MOBILE, label: "Instagram's help page", external: true }],
   ),
   steps('ol-check-mobile', [
     'Tap your profile picture in the bottom right.',
@@ -155,7 +168,7 @@ const BLOCKS: ArticleContentBlock[] = [
       ],
       [
         'Account Status is clean, only non-follower reach is down',
-        'Recent posts are not being picked up',
+        "Recent posts aren't being picked up",
         'Review the topic, opening and format of those posts',
       ],
       [
@@ -164,9 +177,9 @@ const BLOCKS: ArticleContentBlock[] = [
         'Check how often you post and what your followers respond to',
       ],
       [
-        'You cannot like, follow or comment',
+        "You can't like, follow or comment",
         'A feature limit, which is a separate issue',
-        'Open Features you cannot use in Account Status',
+        "Open Features you can't use in Account Status",
       ],
     ],
   },
@@ -177,27 +190,26 @@ const BLOCKS: ArticleContentBlock[] = [
     'Breaking the Recommendations Guidelines is the main cause. These are stricter than the Community Standards, so a post can be allowed on Instagram and still not be recommended. Instagram lists what it avoids recommending. These entries matter most to creators:',
     [{ href: IG_REC_AVOID, label: 'lists what it avoids recommending', external: true }],
   ),
-  bullets('ul-causes', [
-    'Reposted content. Adding a border, a watermark or a credit line does not make someone else’s work original. Since April 30, 2026, the rule covers photos and carousels as well as Reels.',
-    'Sensitive topics. Examples include vaping, suggestive images, weight loss products and cosmetic surgery.',
-    'Undisclosed AI media. This means realistic video, images or audio made with AI and not labeled.',
-    'Unrelated long captions and organized comment groups used to push engagement.',
-    'A recent Community Guidelines violation on your account.',
-    'Misleading ways of building a following. Instagram names buying likes as an example.',
-  ]),
-  paragraph(
-    'p-causes-reposts',
-    'On reposts, Instagram says adding a border, watermark or credit line does not make someone else’s work original. Its April 2026 update extended that rule to photos and carousels as well as Reels.',
+  bullets(
+    'ul-causes',
+    [
+      "**Reposted content.** Adding a border, a watermark or a credit line doesn't make someone else's work original. Since April 30, 2026, the rule covers photos and carousels as well as Reels.",
+      '**Sensitive topics.** Examples include vaping, suggestive images, weight loss products and cosmetic surgery.',
+      '**Undisclosed AI media.** This means realistic video, images or audio made with AI and not labeled.',
+      '**Unrelated long captions and organized comment groups** used to push engagement.',
+      '**A recent Community Guidelines violation** on your account.',
+      '**Misleading ways of building a following.** Instagram names buying likes as an example.',
+    ],
     [
       {
+        itemIndex: 0,
         href: IG_ORIGINAL,
-        label: 'does not make someone else’s work original',
-        external: true,
+        label: "doesn't make someone else's work original",
       },
       {
+        itemIndex: 0,
         href: IG_ORIGINAL_BLOG,
         label: 'photos and carousels as well as Reels',
-        external: true,
       },
     ],
   ),
@@ -205,18 +217,18 @@ const BLOCKS: ArticleContentBlock[] = [
   heading('h-bought', 'What about bought likes and followers?', 3),
   paragraph(
     'p-bought-1',
-    'NovaLikes sells likes and followers, so you should hear this from us plainly. Instagram says it tries not to recommend accounts that repeatedly use practices such as purchasing likes. Meta’s spam policy also prohibits buying engagement.',
+    "NovaLikes sells likes and followers, so you should hear this from us plainly. Instagram says it tries not to recommend accounts that repeatedly use practices such as purchasing likes. Meta's spam policy also prohibits buying engagement.",
     [{ href: META_SPAM, label: 'spam policy', external: true }],
   ),
   paragraph(
     'p-bought-2',
-    'Buying more will not lift a shadowban, and it can make the problem worse. If your account is flagged now, do not place an order with us or anyone else.',
+    "Buying more won't lift a shadowban, and it can make the problem worse. If your account is flagged now, don't place an order with us or anyone else.",
   ),
 
   heading('h-hashtags', 'Do hashtags cause a shadowban?', 3),
   paragraph(
     'p-hashtags-1',
-    'We found no mention of banned hashtags in Instagram’s Recommendations Guidelines when we read them in January 2027. Many creators believe a single tag can hide a post, but Instagram has not confirmed that there. What has changed is the limit: Instagram has been moving captions to a maximum of five hashtags.',
+    "We found no mention of banned hashtags in Instagram's Recommendations Guidelines when we read them in January 2027. Many creators believe a single tag can hide a post, but Instagram hasn't confirmed that there. What has changed is the limit: Instagram has been moving captions to a maximum of five hashtags.",
     [{ href: HASHTAG_LIMIT, label: 'a maximum of five hashtags', external: true }],
   ),
 
@@ -225,27 +237,26 @@ const BLOCKS: ArticleContentBlock[] = [
     'p-fix-1',
     'Start with whatever Account Status names. Guessing wastes time, and deleting healthy posts removes content that may still be working for you.',
   ),
-  steps('ol-fix', [
-    'Edit or delete the flagged item. Check your bio, username and profile photo too.',
-    'Request a review if the flag is wrong. For removed content, open Removed content, tap the post, then tap Request a review.',
-    'Replace reposts with your own work. If you use someone’s clip, add narration, context or new information.',
-    'Remove flagged followers. Go to your profile, tap Followers, then look for Flagged for review. Instagram says these accounts can affect your discoverability. The feature is not available to everyone yet.',
-    'Cut off apps that have your login. Change your password if you gave it to a growth app. Instagram warns that such apps can gain complete access to your account.',
-    'Check Account Status again after each change and write down the date.',
-  ]),
-  paragraph(
-    'p-fix-flagged',
-    'Instagram says flagged followers can affect your discoverability, and that growth apps with your login can gain complete access to your account.',
+  steps(
+    'ol-fix',
+    [
+      '**Edit or delete the flagged item.** Check your bio, username and profile photo too.',
+      '**Request a review if the flag is wrong.** For removed content, open Removed content, tap the post, then tap Request a review.',
+      "**Replace reposts with your own work.** If you use someone's clip, add narration, context or new information.",
+      "**Remove flagged followers.** Go to your profile, tap Followers, then look for Flagged for review. Instagram says these accounts can affect your discoverability. The feature isn't available to everyone yet.",
+      '**Cut off apps that have your login.** Change your password if you gave it to a growth app. Instagram warns that such apps can gain complete access to your account.',
+      '**Check Account Status again** after each change and write down the date.',
+    ],
     [
       {
+        itemIndex: 3,
         href: IG_FLAGGED_FOLLOWERS,
         label: 'can affect your discoverability',
-        external: true,
       },
       {
+        itemIndex: 4,
         href: IG_GROWTH_APPS,
         label: 'can gain complete access to your account',
-        external: true,
       },
     ],
   ),
@@ -285,7 +296,7 @@ const BLOCKS: ArticleContentBlock[] = [
   heading('h-clean', 'Account Status is clean but reach is still down', 2),
   paragraph(
     'p-clean-1',
-    'You are probably dealing with weak performance and not a restriction. Being eligible does not guarantee that Instagram will recommend a post.',
+    "You're probably dealing with weak performance and not a restriction. Being eligible doesn't guarantee that Instagram will recommend a post.",
   ),
   paragraph(
     'p-clean-2',
@@ -293,7 +304,7 @@ const BLOCKS: ArticleContentBlock[] = [
   ),
   paragraph(
     'p-clean-3',
-    'Our guides on how the Instagram algorithm works and how Reels views are counted explain the numbers you will see. If your follower count is falling too, read why Instagram followers drop.',
+    "Our guides on how the Instagram algorithm works and how Reels views are counted explain the numbers you'll see. If your follower count is falling too, read why Instagram followers drop.",
     [
       { href: '/learn/how-instagram-algorithm-works', label: 'how the Instagram algorithm works' },
       {
@@ -339,15 +350,15 @@ export const INSTAGRAM_SHADOWBAN_ARTICLE: LearnArticleRecord = {
   slug: SLUG,
   title: 'Instagram Shadowban: How to Check and Fix It',
   excerpt:
-    'An Instagram shadowban usually means your posts are not recommended to non-followers. Here is how to check Account Status, fix flagged content and what Instagram says about duration.',
+    "An Instagram shadowban usually means your posts aren't recommended to non-followers. Open Account Status to check, fix flagged content, and see what Instagram says about duration.",
   content: CONTENT,
   blocks: BLOCKS,
   category: 'instagram',
   tags: ['algorithm', 'reach', 'creator'],
   authorId: 'author-novalikes-editorial',
   featuredImage: {
-    src: `${IMAGE_DIR}/featured.png`,
-    alt: 'Instagram Account Status on a phone next to a checklist for checking recommendation eligibility',
+    src: FEATURED_IMAGE,
+    alt: 'Instagram Account Status checklist with labels for recommendation eligibility, removed content, non-follower reach and request a review',
     width: 1600,
     height: 900,
     priority: true,
@@ -361,7 +372,7 @@ export const INSTAGRAM_SHADOWBAN_ARTICLE: LearnArticleRecord = {
     description:
       'Instagram shadowban explained: check Account Status, compare follower vs non-follower reach, fix flagged posts and how long limits can last.',
     canonicalPath: `/learn/${SLUG}`,
-    ogImage: `${IMAGE_DIR}/featured.png`,
+    ogImage: FEATURED_IMAGE,
     keywords: [
       'instagram shadowban',
       'how to check instagram shadowban',
@@ -391,40 +402,49 @@ export const INSTAGRAM_SHADOWBAN_ARTICLE: LearnArticleRecord = {
   seoReviewed: true,
   contentReviewed: true,
   lastEditorialUpdate: PUBLISHED_AT,
+  suppressContextualLinks: true,
+  hideServicePromotions: true,
   keyTakeaways: [
-    '“Shadowban” is informal; Instagram controls recommendation eligibility for Explore, Reels and suggested posts.',
-    'Account Status is the official check. Skip third-party shadowban testers that ask for your password.',
-    'Compare follower and non-follower reach in Insights over 30-day periods, not on one post.',
-    'Instagram gives no fixed shadowban length; unoriginal-content limits use a rolling 30-day window.',
-    'Buying likes or followers will not lift a limit and can add more risk while you are flagged.',
+    "“Shadowban” isn't an official label. Instagram's term is recommendation eligibility.",
+    'You need a professional account to see your eligibility in Account Status.',
+    'A clean Account Status with falling reach points to a different problem.',
+    'Instagram publishes no fixed length for a shadowban. For unoriginal content, it uses a rolling 30-day window.',
+    'A review of removed content can take up to 90 days.',
   ],
   faqs: [
     {
       id: 'faq-1',
       question: 'Can I check for a shadowban without a professional account?',
       answer:
-        'Partly. Any account can use Account Status to see removed content and blocked features. Instagram’s help page describes recommendation eligibility as something professional accounts can view.',
+        "Partly. Any account can use Account Status to see removed content and blocked features. Instagram's help page describes recommendation eligibility as something professional accounts can view.",
+      inlineLinks: [
+        {
+          href: 'https://help.instagram.com/653964212890722',
+          label: 'professional accounts can view',
+          external: true,
+        },
+      ],
       schemaEligible: true,
     },
     {
       id: 'faq-2',
-      question: 'Can my followers tell that I am shadowbanned?',
+      question: "Can my followers tell that I'm shadowbanned?",
       answer:
-        'Instagram’s help pages do not describe any public label for it. Followers can still see your posts, so most will not notice a change.',
+        "Instagram's help pages don't describe any public label for it. Followers can still see your posts, so most won't notice a change.",
       schemaEligible: true,
     },
     {
       id: 'faq-3',
       question: 'Should I delete my account and start again?',
       answer:
-        'No. You would lose your followers and your history, and the same content could be limited on a new account. Fix the flagged item or request a review first.',
+        "No. You'd lose your followers and your history, and the same content could be limited on a new account. Fix the flagged item or request a review first.",
       schemaEligible: true,
     },
     {
       id: 'faq-4',
       question: 'Does a watermark limit my Reels?',
       answer:
-        'It can. Instagram says it is less likely to recommend content with noticeable watermarks. Export a clean copy from your editor before you upload.',
+        "It can. Instagram says it is less likely to recommend content with noticeable watermarks. Export a clean copy from your editor before you upload.",
       schemaEligible: true,
     },
   ],

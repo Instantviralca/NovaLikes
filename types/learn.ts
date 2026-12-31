@@ -155,6 +155,10 @@ export type LearnArticleRecord = {
    * (`published` | `updated`). Drafts and unapproved records stay private.
    */
   editorialApproved?: boolean;
+  /** Skip automatic in-body phrase links (NovaLikes, Instagram guides, etc.). */
+  suppressContextualLinks?: boolean;
+  /** Hide sidebar buy card and footer Related services block. */
+  hideServicePromotions?: boolean;
 };
 
 /** Safe public projection of a published article (template-ready). */
@@ -183,6 +187,8 @@ export type PublicLearnArticle = {
   keyTakeaways: string[];
   faqs: ArticleFaqItem[];
   serviceCta?: LearnArticleServiceCta;
+  suppressContextualLinks?: boolean;
+  hideServicePromotions?: boolean;
   status: 'published';
   /** Optional CMS overlay author for the existing AuthorBox. */
   author?: import('@/types/author').PublicAuthor;

@@ -14,9 +14,14 @@ import {
 } from '@/lib/analytics/core/debug-store';
 import type { AnalyticsDebugRecord } from '@/types/analytics';
 
+function isProductionRuntime(): boolean {
+  if (process.env.NODE_ENV === 'production') return true;
+  const vercelEnv = process.env.NEXT_PUBLIC_VERCEL_ENV?.trim();
+  return vercelEnv === 'production';
+}
+
 export function AnalyticsDebugPanel() {
-  const enabled =
-    process.env.NODE_ENV !== 'production' && isAnalyticsDebugEnabled();
+  const enabled = !isProductionRuntime() && isAnalyticsDebugEnabled();
   const [records, setRecords] = useState<AnalyticsDebugRecord[]>([]);
   const [open, setOpen] = useState(false);
 
@@ -101,6 +106,6 @@ export function AnalyticsDebugPanel() {
 
 /** Test helper — production builds must never show the panel. */
 export function isAnalyticsDebugPanelEnabled(): boolean {
-  if (process.env.NODE_ENV === 'production') return false;
+  if (isProductionRuntime()) return false;
   return isAnalyticsDebugEnabled();
 }
