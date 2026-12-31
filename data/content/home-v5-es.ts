@@ -332,7 +332,7 @@ export const HOME_V5_ES = {
       {
         title: 'Una empresa real y localizable',
         icon: 'building',
-        body: 'NovaLikes es de THE HOUSE OF VEYNOR LTD, una empresa registrada en Inglaterra y Gales (n.º 17561169). El equipo lleva 7–8 años gestionando pedidos de redes sociales, primero como ViralMe y ahora como NovaLikes, y responde por WhatsApp (+44 7454 758272) a cualquier hora.',
+        body: 'NovaLikes es de THE HOUSE OF VEYNOR LTD, una empresa registrada en Inglaterra y Gales (n.º 17561169). El equipo lleva 7–8 años gestionando pedidos de redes sociales, primero como ViralMe y ahora como NovaLikes, y responde por WhatsApp (+44 7366 980115) a cualquier hora.',
       },
     ],
   },
@@ -368,7 +368,7 @@ export const HOME_V5_ES = {
       {
         key: 'support',
         title: 'Soporte por WhatsApp 24/7',
-        body: 'Escribe al +44 7454 758272, antes o después de pedir. También puedes seguir cualquier pedido en la página «Seguir pedido» o en tu cuenta gratuita.',
+        body: 'Escribe al +44 7366 980115, antes o después de pedir. También puedes seguir cualquier pedido en la página «Seguir pedido» o en tu cuenta gratuita.',
         icon: 'message-circle',
         chip: '24/7',
       },
@@ -400,7 +400,7 @@ export const HOME_V5_ES = {
       },
       {
         question: '¿Qué pasa si bajan los números?',
-        answer: 'Cada pedido incluye 6 meses de reposición desde la fecha de entrega. Escríbenos por WhatsApp (+44 7454 758272) con tu número de pedido y lo reponemos.',
+        answer: 'Cada pedido incluye 6 meses de reposición desde la fecha de entrega. Escríbenos por WhatsApp (+44 7366 980115) con tu número de pedido y lo reponemos.',
       },
       {
         question: '¿Puede perjudicar a mi cuenta?',

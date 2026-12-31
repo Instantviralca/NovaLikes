@@ -445,7 +445,7 @@ export const IT_BUY_TIKTOK_FOLLOWERS_V2 = {
     id: 'faq',
     kicker: 'Domande prima di ordinare?',
     title: 'Domande frequenti sui follower TikTok',
-    intro: 'Non trovi la risposta? Scrivici su WhatsApp al +44 7454 758272, 24/7.',
+    intro: 'Non trovi la risposta? Scrivici su WhatsApp al +44 7366 980115, 24/7.',
     cta: 'Chiedici su WhatsApp',
     locale: {
       code: 'it',
@@ -501,7 +501,7 @@ export const IT_BUY_TIKTOK_FOLLOWERS_V2 = {
     href: '#pricing-packages',
   },
   whatsapp: {
-    display: '+44 7454 758272',
-    href: 'https://wa.me/447454758272',
+    display: '+44 7366 980115',
+    href: 'https://wa.me/447366980115',
   },
 } satisfies ServiceV2Content;

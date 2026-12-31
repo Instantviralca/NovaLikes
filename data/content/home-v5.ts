@@ -8,7 +8,7 @@
  * {fromPrice}: lowest active package price for that slug from the pricing registry, formatted like the
  *               service-page price block. Never hard-code prices.
  * Facts (keep identical site-wide): start within 6–8 hours, finish 4–6 hours after start, gradual delivery
- * on request, 6-month refill from delivery, 24/7 WhatsApp +44 7454 758272, prices in USD, never a password.
+ * on request, 6-month refill from delivery, 24/7 WhatsApp +44 7366 980115, prices in USD, never a password.
  */
 
 export const HOME_V5 = {
@@ -338,7 +338,7 @@ export const HOME_V5 = {
       },
       {
         "title": "A real company you can reach",
-        "body": "NovaLikes is operated by THE HOUSE OF VEYNOR LTD, a company registered in England and Wales (No. 17561169). The team has handled social media orders for 7–8 years, first as ViralMe and now as NovaLikes, and you can message us on WhatsApp (+44 7454 758272) at any hour.",
+        "body": "NovaLikes is operated by THE HOUSE OF VEYNOR LTD, a company registered in England and Wales (No. 17561169). The team has handled social media orders for 7–8 years, first as ViralMe and now as NovaLikes, and you can message us on WhatsApp (+44 7366 980115) at any hour.",
         "icon": "building"
       }
     ]
@@ -375,7 +375,7 @@ export const HOME_V5 = {
       {
         "key": "support",
         "title": "24/7 WhatsApp support",
-        "body": "Message +44 7454 758272 before or after you order. You can also track any order on the Track Order page, or in your free customer dashboard.",
+        "body": "Message +44 7366 980115 before or after you order. You can also track any order on the Track Order page, or in your free customer dashboard.",
         "icon": "message-circle",
         "chip": "24/7"
       }
@@ -407,7 +407,7 @@ export const HOME_V5 = {
       },
       {
         "question": "What happens if the numbers drop?",
-        "answer": "Every order includes a 6-month refill from the delivery date. Message us on WhatsApp (+44 7454 758272) with your order ID and we top it back up."
+        "answer": "Every order includes a 6-month refill from the delivery date. Message us on WhatsApp (+44 7366 980115) with your order ID and we top it back up."
       },
       {
         "question": "Can buying followers, likes or views affect my account?",

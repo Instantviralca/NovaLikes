@@ -446,7 +446,7 @@ export const UK_BUY_TIKTOK_LIKES_V2 = {
     id: 'faq',
     kicker: 'Questions UK customers ask about TikTok Likes',
     title: 'UK TikTok Likes FAQ',
-    intro: 'Still unsure? Message our team on WhatsApp at +44 7454 758272, any time.',
+    intro: 'Still unsure? Message our team on WhatsApp at +44 7366 980115, any time.',
     cta: 'Message us on WhatsApp',
     market: {
       code: 'uk',
@@ -515,7 +515,7 @@ export const UK_BUY_TIKTOK_LIKES_V2 = {
     href: '#pricing-packages',
   },
   whatsapp: {
-    display: '+44 7454 758272',
-    href: 'https://wa.me/447454758272',
+    display: '+44 7366 980115',
+    href: 'https://wa.me/447366980115',
   },
 } satisfies ServiceV2Content;

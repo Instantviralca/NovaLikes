@@ -452,7 +452,7 @@ export const CA_BUY_INSTAGRAM_LIKES_V2 = {
     id: 'faq',
     kicker: 'Questions Canadians ask about Instagram Likes',
     title: 'Instagram Likes FAQ for Canada',
-    intro: 'Didn’t find it? Message us on WhatsApp at +44 7454 758272, any hour, any province.',
+    intro: 'Didn’t find it? Message us on WhatsApp at +44 7366 980115, any hour, any province.',
     cta: 'Chat with us on WhatsApp',
     market: {
       code: 'ca',
@@ -521,7 +521,7 @@ export const CA_BUY_INSTAGRAM_LIKES_V2 = {
     href: '#pricing-packages',
   },
   whatsapp: {
-    display: '+44 7454 758272',
-    href: 'https://wa.me/447454758272',
+    display: '+44 7366 980115',
+    href: 'https://wa.me/447366980115',
   },
 } satisfies ServiceV2Content;

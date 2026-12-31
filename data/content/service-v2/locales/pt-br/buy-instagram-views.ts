@@ -451,7 +451,7 @@ export const PT_BR_BUY_INSTAGRAM_VIEWS_V2 = {
     id: 'faq',
     kicker: 'Dúvidas antes de pedir?',
     title: 'Perguntas frequentes sobre visualizações no Instagram',
-    intro: 'Não encontrou sua resposta? Fale com a gente no WhatsApp pelo +44 7454 758272, 24/7.',
+    intro: 'Não encontrou sua resposta? Fale com a gente no WhatsApp pelo +44 7366 980115, 24/7.',
     cta: 'Pergunte no WhatsApp',
     locale: {
       code: 'pt-br',
@@ -512,7 +512,7 @@ export const PT_BR_BUY_INSTAGRAM_VIEWS_V2 = {
     href: '#pricing-packages',
   },
   whatsapp: {
-    display: '+44 7454 758272',
-    href: 'https://wa.me/447454758272',
+    display: '+44 7366 980115',
+    href: 'https://wa.me/447366980115',
   },
 } satisfies ServiceV2Content;

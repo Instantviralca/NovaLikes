@@ -162,7 +162,7 @@ describe('Organization schema entity signals', () => {
     expect(schema).not.toHaveProperty('aggregateRating');
     // Verified operator details (THE HOUSE OF VEYNOR LTD, Companies House 17561169).
     expect(schema.legalName).toBe('THE HOUSE OF VEYNOR LTD');
-    expect(schema.telephone).toBe('+447454758272');
+    expect(schema.telephone).toBe('+447366980115');
     expect(schema.address).toMatchObject({
       '@type': 'PostalAddress',
       streetAddress: 'Office 2236, 85 Dunstall Hill',

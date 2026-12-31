@@ -125,7 +125,7 @@ export const faqItems: FAQItem[] = [
     id: 'faq-home-refill',
     question: 'Do you offer a refill guarantee?',
     answer:
-      'Yes. Every NovaLikes service includes a 6-month refill. If delivered followers, likes, views or comments drop within 6 months of your order being delivered, message us on WhatsApp (+44 7454 758272) with your order ID and we will refill the drop. To stay eligible, do not change your username, and keep the profile or content public while the order or a refill is being delivered — you can make it private once delivery is complete.',
+      'Yes. Every NovaLikes service includes a 6-month refill. If delivered followers, likes, views or comments drop within 6 months of your order being delivered, message us on WhatsApp (+44 7366 980115) with your order ID and we will refill the drop. To stay eligible, do not change your username, and keep the profile or content public while the order or a refill is being delivered — you can make it private once delivery is complete.',
     homepageFilter: 'Delivery',
     order: 15,
   },
@@ -175,7 +175,7 @@ export const faqItems: FAQItem[] = [
     id: 'faq-refill',
     question: 'Do you offer a refill guarantee?',
     answer:
-      'Yes. Every NovaLikes service includes a 6-month refill. If delivered followers, likes, views or comments drop within 6 months of your order being delivered, message us on WhatsApp (+44 7454 758272) with your order ID and we will refill the drop. To stay eligible, do not change your username, and keep the profile or content public while the order or a refill is being delivered — you can make it private once delivery is complete.',
+      'Yes. Every NovaLikes service includes a 6-month refill. If delivered followers, likes, views or comments drop within 6 months of your order being delivered, message us on WhatsApp (+44 7366 980115) with your order ID and we will refill the drop. To stay eligible, do not change your username, and keep the profile or content public while the order or a refill is being delivered — you can make it private once delivery is complete.',
   },
   {
     id: 'faq-money-back',
@@ -444,7 +444,7 @@ export const faqItems: FAQItem[] = [
     id: 'faq-ig-likes-gradual-delivery',
     question: 'Do Instagram likes drop, and what happens if they do?',
     answer:
-      'A small drop can happen when Instagram removes or restricts accounts. Every order has a 6-month refill counted from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will add the missing likes. The post must still be public and not archived for the refill to work.',
+      'A small drop can happen when Instagram removes or restricts accounts. Every order has a 6-month refill counted from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will add the missing likes. The post must still be public and not archived for the refill to work.',
   },
   {
     id: 'faq-ig-likes-refill',
@@ -505,7 +505,7 @@ export const faqItems: FAQItem[] = [
     id: 'faq-ig-views-wrong-url',
     question: 'Do Instagram views drop, and what happens if they do?',
     answer:
-      'Some drop is normal because Instagram regularly removes or hides accounts. Every order includes a 6-month refill from the date it is delivered: message us on WhatsApp (+44 7454 758272) with your order ID and we will top the count back up. Keep the Reel public and don’t delete it, or the refill cannot be delivered.',
+      'Some drop is normal because Instagram regularly removes or hides accounts. Every order includes a 6-month refill from the date it is delivered: message us on WhatsApp (+44 7366 980115) with your order ID and we will top the count back up. Keep the Reel public and don’t delete it, or the refill cannot be delivered.',
   },
   {
     id: 'faq-ig-views-other-metrics',
@@ -554,7 +554,7 @@ export const faqItems: FAQItem[] = [
     id: 'faq-ig-comments-wrong-url',
     question: 'What if some comments disappear after delivery?',
     answer:
-      'First check Hidden comments under the post — Instagram’s filters sometimes hide comments rather than remove them. If comments really are gone, every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will replace them.',
+      'First check Hidden comments under the post — Instagram’s filters sometimes hide comments rather than remove them. If comments really are gone, every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will replace them.',
   },
   {
     id: 'faq-ig-comments-other-metrics',
@@ -609,7 +609,7 @@ export const faqItems: FAQItem[] = [
     id: 'faq-tt-followers-other-metrics',
     question: 'Do TikTok followers drop, and is there a refill?',
     answer:
-      'Some drop is normal because TikTok regularly removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will top your count back up. Keep the account public when you ask for a refill.',
+      'Some drop is normal because TikTok regularly removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will top your count back up. Keep the account public when you ask for a refill.',
   },
   {
     id: 'faq-tt-followers-public',
@@ -652,7 +652,7 @@ export const faqItems: FAQItem[] = [
     id: 'faq-tt-likes-wrong-url',
     question: 'Do TikTok likes drop, and what happens if they do?',
     answer:
-      'A small drop can happen when TikTok removes inactive or restricted accounts. Every order includes a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will add the missing likes. The video must still be public and not re-uploaded.',
+      'A small drop can happen when TikTok removes inactive or restricted accounts. Every order includes a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will add the missing likes. The video must still be public and not re-uploaded.',
   },
   {
     id: 'faq-tt-likes-other-metrics',
@@ -701,7 +701,7 @@ export const faqItems: FAQItem[] = [
     id: 'faq-tt-views-wrong-url',
     question: 'Do TikTok views drop, and is there a refill?',
     answer:
-      'A small drop can happen when TikTok removes inactive or restricted accounts. Every order includes a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will top the count back up. The video must still be public and not re-uploaded.',
+      'A small drop can happen when TikTok removes inactive or restricted accounts. Every order includes a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will top the count back up. The video must still be public and not re-uploaded.',
   },
   {
     id: 'faq-tt-views-other-metrics',
@@ -750,7 +750,7 @@ export const faqItems: FAQItem[] = [
     id: 'faq-fb-followers-wrong-url',
     question: 'Do Facebook followers drop, and is there a refill?',
     answer:
-      'Some drop is normal because Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will top the count back up. Keep the Page public and the same URL when you ask.',
+      'Some drop is normal because Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will top the count back up. Keep the Page public and the same URL when you ask.',
   },
   {
     id: 'faq-fb-followers-other-metrics',
@@ -800,7 +800,7 @@ export const faqItems: FAQItem[] = [
     id: 'faq-fb-page-likes-wrong-url',
     question: 'Do Facebook Page Likes drop, and is there a refill?',
     answer:
-      'A small drop can happen when Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will top the count back up. Keep the Page public and on the same URL.',
+      'A small drop can happen when Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will top the count back up. Keep the Page public and on the same URL.',
   },
   {
     id: 'faq-fb-page-likes-other-metrics',
@@ -849,7 +849,7 @@ export const faqItems: FAQItem[] = [
     id: 'faq-fb-post-likes-wrong-url',
     question: 'Do Facebook Post Likes drop, and is there a refill?',
     answer:
-      'A small drop can happen when Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will top the count back up. The post must still be public.',
+      'A small drop can happen when Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will top the count back up. The post must still be public.',
   },
   {
     id: 'faq-fb-post-likes-other-metrics',

@@ -158,7 +158,7 @@ describe('Approved static SEO metadata', () => {
     // Verified operator details (THE HOUSE OF VEYNOR LTD, Companies House 17561169).
     // `org` is lower-cased above.
     expect(org).toContain('"legalname":"the house of veynor ltd"');
-    expect(org).toContain('"telephone":"+447454758272"');
+    expect(org).toContain('"telephone":"+447366980115"');
     expect(org).toContain('"postalcode":"wv6 0sr"');
 
     for (const slug of APPROVED_SERVICE_SLUGS) {

@@ -112,7 +112,7 @@ export function getEnglishContactSource() {
       emailTitle: 'Email Support',
       emailReply: 'We usually reply within 15 minutes',
       liveChatTitle: 'WhatsApp Support',
-      liveChatAvailable: '+44 7454 758272 — available 24/7',
+      liveChatAvailable: '+44 7366 980115 — available 24/7',
       liveChatHelp: 'Message us for order help and refill requests',
       quickTitle: 'Quick Support',
       quickHours: 'Mon – Sun: 24/7',

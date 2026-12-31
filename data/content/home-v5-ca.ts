@@ -367,7 +367,7 @@ export const HOME_V5_CA = {
       {
         key: 'support',
         title: 'WhatsApp, any hour',
-        body: 'Message +44 7454 758272 before or after ordering, whatever your time zone. You can also follow any order on the Track Order page or in your free dashboard.',
+        body: 'Message +44 7366 980115 before or after ordering, whatever your time zone. You can also follow any order on the Track Order page or in your free dashboard.',
         icon: 'message-circle',
         chip: '24/7',
       },
@@ -403,7 +403,7 @@ export const HOME_V5_CA = {
       },
       {
         question: 'What if the numbers drop?',
-        answer: 'Every order includes six months of refills from the delivery date. Send your order ID to +44 7454 758272 on WhatsApp and we top it back up.',
+        answer: 'Every order includes six months of refills from the delivery date. Send your order ID to +44 7366 980115 on WhatsApp and we top it back up.',
       },
     ],
   },

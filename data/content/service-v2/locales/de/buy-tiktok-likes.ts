@@ -445,7 +445,7 @@ export const DE_BUY_TIKTOK_LIKES_V2 = {
     id: 'faq',
     kicker: 'Noch Fragen vor der Bestellung?',
     title: 'TikTok Likes FAQ',
-    intro: 'Keine Antwort gefunden? Schreiben Sie uns rund um die Uhr auf WhatsApp unter +44 7454 758272.',
+    intro: 'Keine Antwort gefunden? Schreiben Sie uns rund um die Uhr auf WhatsApp unter +44 7366 980115.',
     cta: 'Auf WhatsApp fragen',
     locale: {
       code: 'de',
@@ -501,7 +501,7 @@ export const DE_BUY_TIKTOK_LIKES_V2 = {
     href: '#pricing-packages',
   },
   whatsapp: {
-    display: '+44 7454 758272',
-    href: 'https://wa.me/447454758272',
+    display: '+44 7366 980115',
+    href: 'https://wa.me/447366980115',
   },
 } satisfies ServiceV2Content;

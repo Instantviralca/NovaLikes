@@ -111,7 +111,7 @@ describe('HomeV5View markup', () => {
     expect(html.match(/class="mq-list"/g) ?? []).toHaveLength(2);
     expect(html).toContain('class="mq-list" aria-hidden="true"');
     expect(html).toContain('class="sticky-cta" href="#homepage-hero"');
-    expect(html).toContain('https://wa.me/447454758272');
+    expect(html).toContain('https://wa.me/447366980115');
   });
 
   it('keeps every FAQ and service question answer in the HTML', () => {

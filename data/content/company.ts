@@ -1,4 +1,4 @@
-﻿import { routes } from '@/config/routes';
+import { routes } from '@/config/routes';
 import { resolveCta } from '@/data/content/cta';
 import type {
   AboutPageContent,
@@ -58,7 +58,7 @@ export const aboutContent: AboutPageContent = {
     id: 'our-mission',
     title: 'Helping You Grow. The Right Way.',
     description:
-      'Our mission is to make social media growth simple and honest: choose a service, add a public username or link, and track your order — no passwords and no hidden steps. Most orders start within 6–8 hours and are usually completed within 4–6 hours after they start, and you can ask for gradual delivery if you prefer a slower pace.\n\nNovaLikes is operated by THE HOUSE OF VEYNOR LTD, registered in England and Wales (Company No. 17561169), Office 2236, 85 Dunstall Hill, Wolverhampton, WV6 0SR. Our services and Learn Center guides are overseen by Najaf Khan, our Social Media Growth Expert. For help with an order, email support@novalikes.com or message us on WhatsApp at +44 7454 758272.',
+      'Our mission is to make social media growth simple and honest: choose a service, add a public username or link, and track your order — no passwords and no hidden steps. Most orders start within 6–8 hours and are usually completed within 4–6 hours after they start, and you can ask for gradual delivery if you prefer a slower pace.\n\nNovaLikes is operated by THE HOUSE OF VEYNOR LTD, registered in England and Wales (Company No. 17561169), Office 2236, 85 Dunstall Hill, Wolverhampton, WV6 0SR. Our services and Learn Center guides are overseen by Najaf Khan, our Social Media Growth Expert. For help with an order, email support@novalikes.com or message us on WhatsApp at +44 7366 980115.',
     purpose: 'Communicate the NovaLikes mission',
     items: [],
   },
@@ -300,7 +300,7 @@ export const contactContent: ContactPageContent = {
     id: 'contact-final-cta',
     title: 'Still Need Help?',
     description:
-      'Our support team is available 24/7 by email and WhatsApp (+44 7454 758272) and usually replies within 15 minutes.',
+      'Our support team is available 24/7 by email and WhatsApp (+44 7366 980115) and usually replies within 15 minutes.',
     purpose: 'Encourage continued support contact',
     primaryCta: {
       label: 'Send a Message',

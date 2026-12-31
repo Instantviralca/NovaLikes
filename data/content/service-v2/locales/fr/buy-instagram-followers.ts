@@ -108,7 +108,7 @@ export const FR_BUY_INSTAGRAM_FOLLOWERS_V2 = {
         icon: 'message-square',
         tone: 'pink',
         title: 'Aide sur WhatsApp, 24 h/24',
-        body: 'Une question avant ou après la commande ? Écrivez au +44 7454 758272 avec votre numéro de commande, de jour comme de nuit.',
+        body: 'Une question avant ou après la commande ? Écrivez au +44 7366 980115 avec votre numéro de commande, de jour comme de nuit.',
       },
     ],
     promo: {
@@ -451,7 +451,7 @@ export const FR_BUY_INSTAGRAM_FOLLOWERS_V2 = {
     id: 'faq',
     kicker: 'Des questions avant de commander ?',
     title: 'Questions fréquentes sur les abonnés Instagram',
-    intro: 'Vous ne trouvez pas votre réponse ? Écrivez-nous sur WhatsApp au +44 7454 758272, 24 h/24.',
+    intro: 'Vous ne trouvez pas votre réponse ? Écrivez-nous sur WhatsApp au +44 7366 980115, 24 h/24.',
     cta: 'Nous écrire sur WhatsApp',
     locale: {
       code: 'fr',
@@ -527,7 +527,7 @@ export const FR_BUY_INSTAGRAM_FOLLOWERS_V2 = {
     href: '#pricing-packages',
   },
   whatsapp: {
-    display: '+44 7454 758272',
-    href: 'https://wa.me/447454758272',
+    display: '+44 7366 980115',
+    href: 'https://wa.me/447366980115',
   },
 } satisfies ServiceV2Content;

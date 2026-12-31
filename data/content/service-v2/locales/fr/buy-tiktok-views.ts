@@ -455,7 +455,7 @@ export const FR_BUY_TIKTOK_VIEWS_V2 = {
     id: 'faq',
     kicker: 'Des questions avant de commander ?',
     title: 'Questions fréquentes sur les vues TikTok',
-    intro: 'Vous ne trouvez pas votre réponse ? Écrivez-nous sur WhatsApp au +44 7454 758272, 24 h/24.',
+    intro: 'Vous ne trouvez pas votre réponse ? Écrivez-nous sur WhatsApp au +44 7366 980115, 24 h/24.',
     cta: 'Nous écrire sur WhatsApp',
     locale: {
       code: 'fr',
@@ -511,7 +511,7 @@ export const FR_BUY_TIKTOK_VIEWS_V2 = {
     href: '#pricing-packages',
   },
   whatsapp: {
-    display: '+44 7454 758272',
-    href: 'https://wa.me/447454758272',
+    display: '+44 7366 980115',
+    href: 'https://wa.me/447366980115',
   },
 } satisfies ServiceV2Content;

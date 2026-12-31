@@ -10,7 +10,7 @@ export const site = {
   domain: 'https://novalikes.com',
   supportEmail: 'support@novalikes.com',
   /** Public WhatsApp chat (E.164 without +). Opens wa.me in a new tab. */
-  whatsappNumber: '447454758272',
+  whatsappNumber: '447366980115',
   /** Legal entity that operates NovaLikes (Companies House, England and Wales). */
   company: {
     legalName: 'THE HOUSE OF VEYNOR LTD',
@@ -22,8 +22,8 @@ export const site = {
     postalCode: 'WV6 0SR',
     addressCountry: 'GB',
     addressDisplay: 'Office 2236, 85 Dunstall Hill, Wolverhampton, England, WV6 0SR',
-    phoneE164: '+447454758272',
-    phoneDisplay: '+44 7454 758272',
+    phoneE164: '+447366980115',
+    phoneDisplay: '+44 7366 980115',
     /** NovaLikes was previously operated under the ViralMe brand. */
     formerBrandName: 'ViralMe',
   },

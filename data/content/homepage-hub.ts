@@ -277,7 +277,7 @@ export const homepageHub = {
       {
         question: 'What happens if my followers, likes or views drop?',
         answer:
-          'Every NovaLikes order includes a 6-month refill from the delivery date. If the number drops in that time, message us on WhatsApp (+44 7454 758272) with your order ID and we top it back up. Keep the profile or content public and the username unchanged while a refill is being delivered.',
+          'Every NovaLikes order includes a 6-month refill from the delivery date. If the number drops in that time, message us on WhatsApp (+44 7366 980115) with your order ID and we top it back up. Keep the profile or content public and the username unchanged while a refill is being delivered.',
       },
       {
         question: 'Can buying TikTok followers, likes or views affect my account?',

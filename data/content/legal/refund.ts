@@ -163,7 +163,7 @@ function buildSections(config: RefundConfig): LegalPolicySection[] {
         },
         {
           type: 'paragraph',
-          text: 'Every NovaLikes service includes a 6-month refill period, starting from the date your order is delivered. If the delivered quantity drops during that period, contact support on WhatsApp (+44 7454 758272) or by email with your order ID and we will refill the shortfall on the same profile, Page or content.',
+          text: 'Every NovaLikes service includes a 6-month refill period, starting from the date your order is delivered. If the delivered quantity drops during that period, contact support on WhatsApp (+44 7366 980115) or by email with your order ID and we will refill the shortfall on the same profile, Page or content.',
         },
         {
           type: 'paragraph',

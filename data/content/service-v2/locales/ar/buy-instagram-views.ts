@@ -451,7 +451,7 @@ export const AR_BUY_INSTAGRAM_VIEWS_V2 = {
     id: 'faq',
     kicker: 'أسئلة قبل الطلب؟',
     title: 'الأسئلة الشائعة عن مشاهدات انستقرام',
-    intro: 'لم تجد إجابتك؟ راسلنا على واتساب على الرقم +44 7454 758272 على مدار الساعة.',
+    intro: 'لم تجد إجابتك؟ راسلنا على واتساب على الرقم +44 7366 980115 على مدار الساعة.',
     cta: 'اسألنا على واتساب',
     locale: {
       code: 'ar',
@@ -512,7 +512,7 @@ export const AR_BUY_INSTAGRAM_VIEWS_V2 = {
     href: '#pricing-packages',
   },
   whatsapp: {
-    display: '+44 7454 758272',
-    href: 'https://wa.me/447454758272',
+    display: '+44 7366 980115',
+    href: 'https://wa.me/447366980115',
   },
 } satisfies ServiceV2Content;

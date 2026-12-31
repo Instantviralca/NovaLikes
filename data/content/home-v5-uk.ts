@@ -368,7 +368,7 @@ export const HOME_V5_UK = {
       {
         key: 'support',
         title: '24/7 UK WhatsApp',
-        body: 'Message +44 7454 758272 before or after you order, day or night. You can also follow any order on the Track Order page or in your free customer dashboard.',
+        body: 'Message +44 7366 980115 before or after you order, day or night. You can also follow any order on the Track Order page or in your free customer dashboard.',
         icon: 'message-circle',
         chip: '24/7',
       },
@@ -400,7 +400,7 @@ export const HOME_V5_UK = {
       },
       {
         question: 'What if the numbers drop?',
-        answer: 'Every order includes a six-month refill from the delivery date. Send your order ID to +44 7454 758272 on WhatsApp and we top it back up.',
+        answer: 'Every order includes a six-month refill from the delivery date. Send your order ID to +44 7366 980115 on WhatsApp and we top it back up.',
       },
       {
         question: 'Is it legal to buy followers in the UK?',

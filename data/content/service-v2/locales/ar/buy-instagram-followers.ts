@@ -108,7 +108,7 @@ export const AR_BUY_INSTAGRAM_FOLLOWERS_V2 = {
         icon: 'message-square',
         tone: 'pink',
         title: 'مساعدة على واتساب على مدار الساعة',
-        body: 'لديك سؤال قبل الطلب أو بعده؟ راسل +44 7454 758272 برقم طلبك في أي وقت من الليل أو النهار.',
+        body: 'لديك سؤال قبل الطلب أو بعده؟ راسل +44 7366 980115 برقم طلبك في أي وقت من الليل أو النهار.',
       },
     ],
     promo: {
@@ -451,7 +451,7 @@ export const AR_BUY_INSTAGRAM_FOLLOWERS_V2 = {
     id: 'faq',
     kicker: 'أسئلة قبل الطلب؟',
     title: 'الأسئلة الشائعة عن متابعين انستقرام',
-    intro: 'لم تجد إجابتك؟ راسلنا على واتساب على الرقم +44 7454 758272 على مدار الساعة.',
+    intro: 'لم تجد إجابتك؟ راسلنا على واتساب على الرقم +44 7366 980115 على مدار الساعة.',
     cta: 'اسألنا على واتساب',
     locale: {
       code: 'ar',
@@ -527,7 +527,7 @@ export const AR_BUY_INSTAGRAM_FOLLOWERS_V2 = {
     href: '#pricing-packages',
   },
   whatsapp: {
-    display: '+44 7454 758272',
-    href: 'https://wa.me/447454758272',
+    display: '+44 7366 980115',
+    href: 'https://wa.me/447366980115',
   },
 } satisfies ServiceV2Content;

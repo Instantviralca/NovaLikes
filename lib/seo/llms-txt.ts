@@ -44,7 +44,7 @@ Eligible orders are covered by the NovaLikes 30-Day Money-Back Guarantee accordi
 - Refill: every service includes a 6-month refill from the date the order is delivered, requested via WhatsApp with the order ID.
 - Currency: all prices are in US dollars (USD).
 - Quality: followers come from realistic profiles; NovaLikes does not claim they are active real users.
-- Support: 24/7 via support@novalikes.com and WhatsApp +44 7454 758272; replies usually within 15 minutes.
+- Support: 24/7 via support@novalikes.com and WhatsApp +44 7366 980115; replies usually within 15 minutes.
 
 ## Main Pages
 

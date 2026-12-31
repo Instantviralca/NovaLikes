@@ -339,7 +339,7 @@ export const HOME_V5_DE = {
       {
         title: 'Ein echtes, erreichbares Unternehmen',
         icon: 'building',
-        body: 'NovaLikes wird von THE HOUSE OF VEYNOR LTD betrieben, einem in England und Wales registrierten Unternehmen (Nr. 17561169). Das Team bearbeitet seit 7–8 Jahren Social-Media-Bestellungen, zuerst als ViralMe und heute als NovaLikes, und ist auf WhatsApp (+44 7454 758272) rund um die Uhr erreichbar.',
+        body: 'NovaLikes wird von THE HOUSE OF VEYNOR LTD betrieben, einem in England und Wales registrierten Unternehmen (Nr. 17561169). Das Team bearbeitet seit 7–8 Jahren Social-Media-Bestellungen, zuerst als ViralMe und heute als NovaLikes, und ist auf WhatsApp (+44 7366 980115) rund um die Uhr erreichbar.',
       },
     ],
   },
@@ -375,7 +375,7 @@ export const HOME_V5_DE = {
       {
         key: 'support',
         title: 'WhatsApp-Support 24/7',
-        body: 'Schreiben Sie an +44 7454 758272, vor oder nach der Bestellung. Jede Bestellung können Sie auch auf der Seite „Bestellung verfolgen“ oder in Ihrem kostenlosen Kundenkonto verfolgen.',
+        body: 'Schreiben Sie an +44 7366 980115, vor oder nach der Bestellung. Jede Bestellung können Sie auch auf der Seite „Bestellung verfolgen“ oder in Ihrem kostenlosen Kundenkonto verfolgen.',
         icon: 'message-circle',
         chip: '24/7',
       },
@@ -407,7 +407,7 @@ export const HOME_V5_DE = {
       },
       {
         question: 'Was passiert, wenn die Zahlen sinken?',
-        answer: 'Jede Bestellung enthält 6 Monate Nachfüllung ab dem Liefertermin. Schreiben Sie uns auf WhatsApp (+44 7454 758272) mit Ihrer Bestellnummer, und wir füllen nach.',
+        answer: 'Jede Bestellung enthält 6 Monate Nachfüllung ab dem Liefertermin. Schreiben Sie uns auf WhatsApp (+44 7366 980115) mit Ihrer Bestellnummer, und wir füllen nach.',
       },
       {
         question: 'Kann der Kauf meinem Konto schaden?',

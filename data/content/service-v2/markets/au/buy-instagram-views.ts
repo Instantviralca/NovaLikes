@@ -452,7 +452,7 @@ export const AU_BUY_INSTAGRAM_VIEWS_V2 = {
     id: 'faq',
     kicker: 'What Australians ask about Instagram Views',
     title: 'Instagram Views FAQ for Australia',
-    intro: 'Got another question? WhatsApp us on +44 7454 758272, any time of day or night.',
+    intro: 'Got another question? WhatsApp us on +44 7366 980115, any time of day or night.',
     cta: 'Ask on WhatsApp',
     market: {
       code: 'au',
@@ -521,7 +521,7 @@ export const AU_BUY_INSTAGRAM_VIEWS_V2 = {
     href: '#pricing-packages',
   },
   whatsapp: {
-    display: '+44 7454 758272',
-    href: 'https://wa.me/447454758272',
+    display: '+44 7366 980115',
+    href: 'https://wa.me/447366980115',
   },
 } satisfies ServiceV2Content;

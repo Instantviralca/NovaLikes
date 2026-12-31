@@ -332,7 +332,7 @@ export const HOME_V5_IT = {
       {
         title: 'Un’azienda vera e raggiungibile',
         icon: 'building',
-        body: 'NovaLikes è gestito da THE HOUSE OF VEYNOR LTD, società registrata in Inghilterra e Galles (n. 17561169). Il team gestisce ordini social da 7–8 anni, prima come ViralMe e oggi come NovaLikes, e risponde su WhatsApp (+44 7454 758272) a qualsiasi ora.',
+        body: 'NovaLikes è gestito da THE HOUSE OF VEYNOR LTD, società registrata in Inghilterra e Galles (n. 17561169). Il team gestisce ordini social da 7–8 anni, prima come ViralMe e oggi come NovaLikes, e risponde su WhatsApp (+44 7366 980115) a qualsiasi ora.',
       },
     ],
   },
@@ -368,7 +368,7 @@ export const HOME_V5_IT = {
       {
         key: 'support',
         title: 'Assistenza WhatsApp 24/7',
-        body: 'Scrivi al +44 7454 758272, prima o dopo l’ordine. Puoi anche seguire ogni ordine nella pagina «Traccia ordine» o nel tuo account gratuito.',
+        body: 'Scrivi al +44 7366 980115, prima o dopo l’ordine. Puoi anche seguire ogni ordine nella pagina «Traccia ordine» o nel tuo account gratuito.',
         icon: 'message-circle',
         chip: '24/7',
       },
@@ -400,7 +400,7 @@ export const HOME_V5_IT = {
       },
       {
         question: 'Cosa succede se i numeri calano?',
-        answer: 'Ogni ordine include 6 mesi di refill dalla data di consegna. Scrivici su WhatsApp (+44 7454 758272) con il numero d’ordine e reintegriamo.',
+        answer: 'Ogni ordine include 6 mesi di refill dalla data di consegna. Scrivici su WhatsApp (+44 7366 980115) con il numero d’ordine e reintegriamo.',
       },
       {
         question: 'Può danneggiare il mio account?',

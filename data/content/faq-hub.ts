@@ -1,4 +1,4 @@
-﻿import type { FAQItem } from '@/types/content';
+import type { FAQItem } from '@/types/content';
 
 /**
  * Main /faq hub entries — search-focused FAQ resource.
@@ -178,7 +178,7 @@ export const faqHubItems: FAQItem[] = [
     keywords: ['not started', 'stuck', 'delay'],
     question: 'What should I do if my order has not started?',
     answer:
-      'If your order hasn\'t started within 8 hours of payment, first check that the username or link is correct and that the profile or content is public. If everything is correct, message us on WhatsApp (+44 7454 758272) or email support@novalikes.com with your order ID.',
+      'If your order hasn\'t started within 8 hours of payment, first check that the username or link is correct and that the profile or content is public. If everything is correct, message us on WhatsApp (+44 7366 980115) or email support@novalikes.com with your order ID.',
   },
   {
     id: 'faq-od-change-url',
@@ -276,7 +276,7 @@ export const faqHubItems: FAQItem[] = [
     relatedServiceSlugs: ['buy-instagram-followers'],
     question: 'Can Instagram remove followers after delivery?',
     answer:
-      'Yes, some drop is normal. Our followers come from realistic profiles — we do not claim they are active real users — and Instagram regularly removes or hides accounts it flags. That is why every order includes a 6-month refill: if your count drops, message us on WhatsApp (+44 7454 758272) with your order ID and we will top it back up.',
+      'Yes, some drop is normal. Our followers come from realistic profiles — we do not claim they are active real users — and Instagram regularly removes or hides accounts it flags. That is why every order includes a 6-month refill: if your count drops, message us on WhatsApp (+44 7366 980115) with your order ID and we will top it back up.',
   },
   {
     id: 'faq-ig-safe-likes',
@@ -601,7 +601,7 @@ export const faqHubItems: FAQItem[] = [
     keywords: ['refill', 'drop', 'guarantee'],
     question: 'Does NovaLikes offer refills?',
     answer:
-      'Yes. Every NovaLikes service includes a 6-month refill. If delivered followers, likes, views or comments drop within 6 months of your order being delivered, message us on WhatsApp (+44 7454 758272) with your order ID and we will refill the drop. To stay eligible, do not change your username, and keep the profile or content public while the order or a refill is being delivered — you can make it private once delivery is complete.',
+      'Yes. Every NovaLikes service includes a 6-month refill. If delivered followers, likes, views or comments drop within 6 months of your order being delivered, message us on WhatsApp (+44 7366 980115) with your order ID and we will refill the drop. To stay eligible, do not change your username, and keep the profile or content public while the order or a refill is being delivered — you can make it private once delivery is complete.',
   },
   {
     id: 'faq-pr-drops',
@@ -611,6 +611,6 @@ export const faqHubItems: FAQItem[] = [
     keywords: ['drop', 'followers drop', 'likes drop'],
     question: 'What happens if followers or likes drop after delivery?',
     answer:
-      'Some drop over time is normal on every platform, because Instagram, TikTok and Facebook regularly remove or hide accounts and engagement. Every NovaLikes order includes a 6-month refill: message us on WhatsApp (+44 7454 758272) with your order ID and we will refill the drop, as long as the username has not changed and the profile or content is public while the refill is delivered.',
+      'Some drop over time is normal on every platform, because Instagram, TikTok and Facebook regularly remove or hide accounts and engagement. Every NovaLikes order includes a 6-month refill: message us on WhatsApp (+44 7366 980115) with your order ID and we will refill the drop, as long as the username has not changed and the profile or content is public while the refill is delivered.',
   },
 ];

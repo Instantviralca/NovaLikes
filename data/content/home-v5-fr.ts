@@ -332,7 +332,7 @@ export const HOME_V5_FR = {
       {
         title: 'Une vraie entreprise, joignable',
         icon: 'building',
-        body: 'NovaLikes est exploité par THE HOUSE OF VEYNOR LTD, une société immatriculée en Angleterre et au pays de Galles (n° 17561169). L’équipe traite des commandes sur les réseaux sociaux depuis 7 à 8 ans, d’abord sous le nom ViralMe puis sous celui de NovaLikes, et répond sur WhatsApp (+44 7454 758272) à toute heure.',
+        body: 'NovaLikes est exploité par THE HOUSE OF VEYNOR LTD, une société immatriculée en Angleterre et au pays de Galles (n° 17561169). L’équipe traite des commandes sur les réseaux sociaux depuis 7 à 8 ans, d’abord sous le nom ViralMe puis sous celui de NovaLikes, et répond sur WhatsApp (+44 7366 980115) à toute heure.',
       },
     ],
   },
@@ -368,7 +368,7 @@ export const HOME_V5_FR = {
       {
         key: 'support',
         title: 'Assistance WhatsApp 24 h/24',
-        body: 'Écrivez au +44 7454 758272, avant ou après la commande. Vous pouvez aussi suivre chaque commande sur la page « Suivre la commande » ou dans votre compte gratuit.',
+        body: 'Écrivez au +44 7366 980115, avant ou après la commande. Vous pouvez aussi suivre chaque commande sur la page « Suivre la commande » ou dans votre compte gratuit.',
         icon: 'message-circle',
         chip: '24 h/24',
       },
@@ -400,7 +400,7 @@ export const HOME_V5_FR = {
       },
       {
         question: 'Que se passe-t-il si les chiffres baissent ?',
-        answer: 'Chaque commande inclut un refill de 6 mois à partir de la date de livraison. Écrivez-nous sur WhatsApp (+44 7454 758272) avec votre numéro de commande et nous complétons.',
+        answer: 'Chaque commande inclut un refill de 6 mois à partir de la date de livraison. Écrivez-nous sur WhatsApp (+44 7366 980115) avec votre numéro de commande et nous complétons.',
       },
       {
         question: 'Est-ce que cela peut nuire à mon compte ?',

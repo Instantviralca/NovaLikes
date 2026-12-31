@@ -249,7 +249,7 @@ If your Page still shows likes instead of followers, [Facebook Page Likes](/buy-
 
 - Kicker: Have questions about buying Facebook Followers?
 - H2 title: Facebook Followers FAQ
-- Intro: Can’t find your answer? Message us on WhatsApp at +44 7454 758272, 24/7.
+- Intro: Can’t find your answer? Message us on WhatsApp at +44 7366 980115, 24/7.
 
 ### FAQs (render order on live page)
 
@@ -289,7 +289,7 @@ Not exactly. On the newer Facebook Page experience the follower count is the mai
 
 - **Id:** `faq-fb-followers-wrong-url`
 
-Some drop is normal because Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will top the count back up. Keep the Page public and the same URL when you ask.
+Some drop is normal because Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will top the count back up. Keep the Page public and the same URL when you ask.
 
 #### Will more followers increase my Facebook reach?
 
@@ -580,7 +580,7 @@ Don’t change the Page username or URL during delivery or the 6-month refill pe
 
 - Kicker: Have questions about buying Facebook Page Likes?
 - H2 title: Facebook Page Likes FAQ
-- Intro: Can’t find your answer? Message us on WhatsApp at +44 7454 758272, 24/7.
+- Intro: Can’t find your answer? Message us on WhatsApp at +44 7366 980115, 24/7.
 
 ### FAQs (render order on live page)
 
@@ -620,7 +620,7 @@ Not completely, but they are no longer the main number. On the newer Page experi
 
 - **Id:** `faq-fb-page-likes-wrong-url`
 
-A small drop can happen when Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will top the count back up. Keep the Page public and on the same URL.
+A small drop can happen when Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will top the count back up. Keep the Page public and on the same URL.
 
 #### Do Page Likes help my Facebook posts reach more people?
 
@@ -905,7 +905,7 @@ Don’t delete the post or change its audience during delivery or the 6-month re
 
 - Kicker: Have questions about buying Facebook Post Likes?
 - H2 title: Facebook Post Likes FAQ
-- Intro: Can’t find your answer? Message us on WhatsApp at +44 7454 758272, 24/7.
+- Intro: Can’t find your answer? Message us on WhatsApp at +44 7366 980115, 24/7.
 
 ### FAQs (render order on live page)
 
@@ -945,7 +945,7 @@ Yes, as long as the post audience is set to Public — look for the globe icon n
 
 - **Id:** `faq-fb-post-likes-wrong-url`
 
-A small drop can happen when Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will top the count back up. The post must still be public.
+A small drop can happen when Facebook removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will top the count back up. The post must still be public.
 
 #### Will Post Likes help my Facebook post reach more people?
 
@@ -1237,7 +1237,7 @@ Don’t delete or archive the post during delivery or the 6-month refill period,
 
 - Kicker: Have questions about buying Instagram Comments?
 - H2 title: Instagram Comments FAQ
-- Intro: Can’t find your answer? Message us on WhatsApp at +44 7454 758272, 24/7.
+- Intro: Can’t find your answer? Message us on WhatsApp at +44 7366 980115, 24/7.
 
 ### FAQs (render order on live page)
 
@@ -1277,7 +1277,7 @@ They are posted from realistic accounts, but we do not claim they are active rea
 
 - **Id:** `faq-ig-comments-wrong-url`
 
-First check Hidden comments under the post — Instagram’s filters sometimes hide comments rather than remove them. If comments really are gone, every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will replace them.
+First check Hidden comments under the post — Instagram’s filters sometimes hide comments rather than remove them. If comments really are gone, every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will replace them.
 
 #### Why can’t my comments order start?
 
@@ -1406,7 +1406,7 @@ Eligible orders are covered for 30 days from the purchase date. Our refund polic
 
 #### H3: Help on WhatsApp, 24/7
 
-Questions before or after you order? Message +44 7454 758272 with your order ID, day or night.
+Questions before or after you order? Message +44 7366 980115 with your order ID, day or night.
 
 **Promo H3:** Ask us before you buy
 
@@ -1573,7 +1573,7 @@ Want followers to arrive slowly? Ask for gradual delivery at checkout or on What
 
 - Kicker: Have questions about buying Instagram followers?
 - H2 title: Instagram Followers FAQ
-- Intro: Can’t find your answer? Message us on WhatsApp at +44 7454 758272, 24/7.
+- Intro: Can’t find your answer? Message us on WhatsApp at +44 7366 980115, 24/7.
 
 ### FAQs (render order on live page)
 
@@ -1928,7 +1928,7 @@ If you hid like counts on the post, the likes still arrive but visitors won’t 
 
 - Kicker: Have questions about buying Instagram Likes?
 - H2 title: Instagram Likes FAQ
-- Intro: Can’t find your answer? Message us on WhatsApp at +44 7454 758272, 24/7.
+- Intro: Can’t find your answer? Message us on WhatsApp at +44 7366 980115, 24/7.
 
 ### FAQs (render order on live page)
 
@@ -1968,7 +1968,7 @@ Likes come from realistic accounts, but we do not claim they are active real peo
 
 - **Id:** `faq-ig-likes-gradual-delivery`
 
-A small drop can happen when Instagram removes or restricts accounts. Every order has a 6-month refill counted from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will add the missing likes. The post must still be public and not archived for the refill to work.
+A small drop can happen when Instagram removes or restricts accounts. Every order has a 6-month refill counted from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will add the missing likes. The post must still be public and not archived for the refill to work.
 
 #### I have hidden like counts — can I still buy likes?
 
@@ -2260,7 +2260,7 @@ Tens of thousands of views on a Reel with almost no likes can look odd. Pair vie
 
 - Kicker: Have questions about buying Instagram Views?
 - H2 title: Instagram Views FAQ
-- Intro: Can’t find your answer? Message us on WhatsApp at +44 7454 758272, 24/7.
+- Intro: Can’t find your answer? Message us on WhatsApp at +44 7366 980115, 24/7.
 
 ### FAQs (render order on live page)
 
@@ -2300,7 +2300,7 @@ They come from realistic accounts, but we do not claim they are active real peop
 
 - **Id:** `faq-ig-views-wrong-url`
 
-Some drop is normal because Instagram regularly removes or hides accounts. Every order includes a 6-month refill from the date it is delivered: message us on WhatsApp (+44 7454 758272) with your order ID and we will top the count back up. Keep the Reel public and don’t delete it, or the refill cannot be delivered.
+Some drop is normal because Instagram regularly removes or hides accounts. Every order includes a 6-month refill from the date it is delivered: message us on WhatsApp (+44 7366 980115) with your order ID and we will top the count back up. Keep the Reel public and don’t delete it, or the refill cannot be delivered.
 
 #### Will buying views help my Reel get on Explore or the Reels tab?
 
@@ -2591,7 +2591,7 @@ Want followers to arrive slowly? Ask for gradual delivery at checkout or on What
 
 - Kicker: Have questions about buying TikTok Followers?
 - H2 title: TikTok Followers FAQ
-- Intro: Can’t find your answer? Message us on WhatsApp at +44 7454 758272, 24/7.
+- Intro: Can’t find your answer? Message us on WhatsApp at +44 7366 980115, 24/7.
 
 ### FAQs (render order on live page)
 
@@ -2637,7 +2637,7 @@ The order and the 6-month refill are linked to the username you entered, so avoi
 
 - **Id:** `faq-tt-followers-other-metrics`
 
-Some drop is normal because TikTok regularly removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will top your count back up. Keep the account public when you ask for a refill.
+Some drop is normal because TikTok regularly removes inactive or restricted accounts. Every order has a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will top your count back up. Keep the account public when you ask for a refill.
 
 #### Does my TikTok profile need to be public?
 
@@ -2922,7 +2922,7 @@ Thousands of likes on a video with a few hundred views looks odd. Pair likes wit
 
 - Kicker: Have questions about buying TikTok Likes?
 - H2 title: TikTok Likes FAQ
-- Intro: Can’t find your answer? Message us on WhatsApp at +44 7454 758272, 24/7.
+- Intro: Can’t find your answer? Message us on WhatsApp at +44 7366 980115, 24/7.
 
 ### FAQs (render order on live page)
 
@@ -2962,7 +2962,7 @@ They come from realistic-looking accounts, but we do not claim they are active r
 
 - **Id:** `faq-tt-likes-wrong-url`
 
-A small drop can happen when TikTok removes inactive or restricted accounts. Every order includes a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will add the missing likes. The video must still be public and not re-uploaded.
+A small drop can happen when TikTok removes inactive or restricted accounts. Every order includes a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will add the missing likes. The video must still be public and not re-uploaded.
 
 #### Should I buy likes, views or both for a TikTok video?
 
@@ -3259,7 +3259,7 @@ High Quality is the lower price per view. Premium is our higher-tier option. Not
 
 - Kicker: Have questions about buying TikTok Views?
 - H2 title: TikTok Views FAQ
-- Intro: Can’t find your answer? Message us on WhatsApp at +44 7454 758272, 24/7.
+- Intro: Can’t find your answer? Message us on WhatsApp at +44 7366 980115, 24/7.
 
 ### FAQs (render order on live page)
 
@@ -3299,7 +3299,7 @@ No. Creator Rewards pays on qualified views — unique For You views longer than
 
 - **Id:** `faq-tt-views-wrong-url`
 
-A small drop can happen when TikTok removes inactive or restricted accounts. Every order includes a 6-month refill from the delivery date: message us on WhatsApp (+44 7454 758272) with your order ID and we will top the count back up. The video must still be public and not re-uploaded.
+A small drop can happen when TikTok removes inactive or restricted accounts. Every order includes a 6-month refill from the delivery date: message us on WhatsApp (+44 7366 980115) with your order ID and we will top the count back up. The video must still be public and not re-uploaded.
 
 #### Will bought views push my video onto the For You page?
 

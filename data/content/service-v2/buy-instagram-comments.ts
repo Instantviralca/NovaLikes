@@ -462,7 +462,7 @@ export const BUY_INSTAGRAM_COMMENTS_V2 = {
     id: 'faq',
     kicker: 'Have questions about buying Instagram Comments?',
     title: 'Instagram Comments FAQ',
-    intro: 'Can’t find your answer? Message us on WhatsApp at +44 7454 758272, 24/7.',
+    intro: 'Can’t find your answer? Message us on WhatsApp at +44 7366 980115, 24/7.',
     cta: 'Ask us on WhatsApp',
     extra: [
       {
@@ -540,7 +540,7 @@ export const BUY_INSTAGRAM_COMMENTS_V2 = {
     href: '#pricing-packages',
   },
   whatsapp: {
-    display: '+44 7454 758272',
-    href: 'https://wa.me/447454758272',
+    display: '+44 7366 980115',
+    href: 'https://wa.me/447366980115',
   },
 } satisfies ServiceV2Content;
